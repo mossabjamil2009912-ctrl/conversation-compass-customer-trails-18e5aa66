@@ -8,6 +8,17 @@ const profile = { catalog_id: id, title: "سوليس 30-50K", summary: { ar: "م
 const json = (value: unknown) => new Response(JSON.stringify(value), { headers: { "content-type": "application/json" } });
 afterEach(() => vi.unstubAllGlobals());
 describe("approved source specifications", () => {
+  it("retrieves both products for compatibility instead of the old catalog topic", async () => {
+    const fidus = { ...profile, catalog_id: "fidus", title: "Pylontech Fidus Pro", models: ["Fidus Pro"] };
+    const lipower = { ...profile, catalog_id: "lipower", title: "Li Power 6.2kW", models: ["BZ6248SMH"] };
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async (url: string) => {
+      const params = new URL(url).searchParams;
+      if (params.get("mode") === "chunks") return json({ chunks: [] });
+      return json({ profiles: params.get("q") === "fidus" ? [fidus] : [lipower] });
+    }));
+    const result = await remoteProductContext(["كتالوج هيثيوم 16", "هل تتوافق بطارية فيدوس برو مع ليو باور 6.2"]);
+    expect(result.profiles.map((p) => p.catalog_id)).toEqual(["fidus", "lipower"]);
+  });
   it("reads the requested model and pages directly without fetching files or unrelated brands", async () => {
     const fetcher = vi.fn().mockResolvedValueOnce(json({ profiles: [profile, { ...profile, title: "Deye 30-50K", models: ["Deye50K"] }] }))
       .mockResolvedValueOnce(json({ profiles: [profile] }))

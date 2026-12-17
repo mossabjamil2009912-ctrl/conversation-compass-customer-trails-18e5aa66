@@ -33,6 +33,7 @@ const chunksSchema = z.object({ chunks: z.array(z.object({
   page: z.number().int(), content: z.string(),
 })) });
 export type RemoteProfile = z.infer<typeof profileSchema>;
+type ProductContext = { profiles: RemoteProfile[]; pages: { title: string; page: number; content: string }[]; unavailable: boolean };
 
 async function sourceSpecs(params: Record<string, string>) {
   const response = await fetch(`${REMOTE_ORIGIN}/api/public/library-specs-export?${new URLSearchParams(params)}`, {
@@ -44,7 +45,7 @@ async function sourceSpecs(params: Record<string, string>) {
 }
 
 /** Bounded, read-only retrieval: never persist profiles or download PDF files. */
-export async function remoteProductContext(questions: string[]) {
+export async function remoteProductContext(questions: string[]): Promise<ProductContext> {
   const latest = questions.at(-1) ?? "";
   const parts = latest.split(/\s+(?:مع|with|and|versus|vs\.?|مقابل)\s+/i).filter((q) => brandOf(q)).slice(0, 2);
   if (isTechnicalQuestion(latest) && parts.length > 1) {

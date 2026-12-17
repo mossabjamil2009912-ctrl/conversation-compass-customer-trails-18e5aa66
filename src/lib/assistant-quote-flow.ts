@@ -18,6 +18,10 @@ export const wantsQuote = (s: string) =>
     quoteText(s),
   );
 export const wantsStudy = (s: string) => /دراس|مخطط|SLD|PVsyst/i.test(s);
+/** The assistant does not offer restart; completed quotes use their dedicated document actions. */
+export function assistantStepOptions<T extends { id: string; disabled?: boolean }>(options: T[], terminal: boolean): T[] {
+  return options.filter((o) => !o.disabled && !terminal && o.id !== "reset");
+}
 export const wantsQuoteFile = (s: string) =>
   /^(?:ارسل(?:ه|ها|لي)?\s*)?(?:الملف|ملف العرض|عرض السعر|pdf)\s*[؟?!]*$/i.test(quoteText(s));
 /** Only the canonical engine validates answers, options, quantities and prices. */
