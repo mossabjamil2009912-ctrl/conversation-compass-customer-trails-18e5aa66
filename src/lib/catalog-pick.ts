@@ -61,7 +61,8 @@ export const normalizeProductText = (s: string) =>
 export function productRequest(text: string) {
   const t = normalizeProductText(text);
   // Numbers embedded in a model (M5A, UF5000) are not a stated capacity.
-  const kw = t.match(/(?:^|[^a-z\d.])(\d+(?:\.\d+)?)(?![a-z\d.])/i);
+  const capacityText = t.replace(/[a-z]+(?=\d)/gi, (word) => brandOf(word) ? " " : word);
+  const kw = capacityText.match(/(?:^|[^a-z\d.])(\d+(?:\.\d+)?)(?![a-z\d.])/i);
   const brand =
     brandOf(t) ??
     t
@@ -191,6 +192,7 @@ function covers(c: PickCat, kw: number): number {
     !titleRanges.length &&
     explicit.length &&
     !explicit.includes(kw) &&
+    !explicit.some((n) => Number.isInteger(kw) && n > kw && n < kw + 0.5) &&
     (c.doc_type || documentType(c.title)) === "datasheet"
   )
     return 0;
