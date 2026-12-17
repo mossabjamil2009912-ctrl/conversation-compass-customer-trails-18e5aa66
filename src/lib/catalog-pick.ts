@@ -57,7 +57,8 @@ export const normalizeProductText = (s: string) =>
     .replace(/[أإآ]/g, "ا")
     .replace(/ى/g, "ي")
     .replace(/[\u064B-\u065F\u0640]/g, "")
-    .replace(/([\u0621-\u064A])(?=\d)|(?<=\d)([\u0621-\u064A])/g, "$1$2 ");
+    .replace(/([\u0621-\u064A])(?=\d)/g, "$1 ")
+    .replace(/(?<=\d)([\u0621-\u064A])/g, " $1");
 
 export function productRequest(text: string) {
   const t = normalizeProductText(text);
