@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## ACTES import architecture
+- Preserve the imported ACTES screens and domain modules while keeping this project's TanStack runtime and generated Lovable Cloud clients; source integration credentials must never be copied.
+- Keep service callbacks in the imported public route handlers with caller verification; external services need independent connection and cutover verification.
