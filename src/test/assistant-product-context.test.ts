@@ -34,6 +34,10 @@ describe("assistant product corrections", () => {
     const result = pickCatalog(cats, req.brand, req.kw, "datasheet", text);
     expect(result.kind === "one" && result.cat.id).toBe("uf");
   });
+  it("chooses the named UF5000 even when the library contains multiple language records", () => {
+    const result = pickCatalog([...cats, { ...cats[1]!, id: "uf-ar", title: "بايلونتك UF5000" }], "pylontech", null, "datasheet", "كتالوج UF5000");
+    expect(result.kind === "one" && ["uf", "uf-ar"].includes(result.cat.id)).toBe(true);
+  });
   it.each(["هل تتوافق بطارية فيدوس برو مع ليو باور 6.2", "كيف أربط بطارية فيدوس بالانفرتر؟", "طريقة تركيب بطارية فيدوس"])("leaves the technical question %s to the answer path", (text) => {
     expect(parseCatalogRequest(text)).toBeNull();
   });
