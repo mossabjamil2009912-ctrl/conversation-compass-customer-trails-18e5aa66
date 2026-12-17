@@ -1,0 +1,1 @@
+CREATE POLICY "Service manages imported ACTES files" ON storage.objects FOR ALL TO service_role USING (bucket_id IN ('study-files','crm-attachments','catalogs')) WITH CHECK (bucket_id IN ('study-files','crm-attachments','catalogs'));

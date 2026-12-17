@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-const image = 'https://conversation-compass-customer-trails.lovable.app' + JSON.parse(readFileSync('src/assets/actes-welcome.jpg.asset.json','utf8')).url;
+const image = 'https://conversation-compass-customer-trails.lovable.app' + JSON.parse(readFileSync('src/assets/actes-welcome.jpg.local.json','utf8')).url;
 // Only transport presentation changes here; the shared engine still owns all choices and quantities.
 export function customerMessageUi(result, payload, imageUrl, phone) {
   const step = result.step;
