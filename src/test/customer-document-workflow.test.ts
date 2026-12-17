@@ -1,6 +1,6 @@
 import {describe,it,expect} from "vitest";
 import {readFileSync} from "node:fs";
-import welcome from "@/assets/actes-welcome.jpg.asset.json";
+import welcome from "@/assets/actes-welcome.jpg.local.json";
 const w=JSON.parse(readFileSync('n8n/actes-whatsapp-bot-v35--0XTNcO8mFT8cXsEB.json','utf8')) as {nodes:{name:string;type:string;parameters:Record<string,unknown>}[];connections:Record<string,{main:{node:string}[][]}>};
 const node=(name:string)=>{const found=w.nodes.find(n=>n.name===name);if(!found)throw new Error('Missing '+name);return found;};
 describe('portable customer document workflow',()=>{

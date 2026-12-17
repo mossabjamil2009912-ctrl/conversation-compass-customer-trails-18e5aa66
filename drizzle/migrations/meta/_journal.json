@@ -71,6 +71,13 @@
       "when": 1797487331608,
       "tag": "0009_restore_actes_snapshot_09",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797487434328,
+      "tag": "0010_actes_private_file_access",
+      "breakpoints": true
     }
   ]
 }
