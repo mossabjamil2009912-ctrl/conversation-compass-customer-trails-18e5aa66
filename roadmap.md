@@ -6,14 +6,15 @@
 - [x] Pass all 1,021 imported tests and the current build check.
 - [ ] Full conversation history: waiting for a messages CSV or JSON export.
 - [ ] User account migration: waiting for original account IDs and verified email addresses.
-- [ ] External catalog browsing: source service returns no entries; waiting for restoration or approval to use imported records.
-- [ ] Catalog PDFs/covers and welcome image: waiting for original file bytes; source links are unavailable.
-- [ ] External providers and schedules: waiting for n8n, messaging and inverter connections and credentials.
+- [x] External catalog browsing: approved source library responds with catalog and document records.
+- [ ] Welcome image: waiting for original file bytes; bundled header fallback remains in use.
+- [x] Reconnect n8n in the new workspace and verify the API responds; ACTES WhatsApp Bot v35 is active.
+- [ ] External messaging and inverter cutover: end-to-end execution still needs verification; saved credentials alone do not confirm operation.
 - [ ] Published cutover, PDF exports and native download verification: waiting for files, service connections and publishing. Native app cannot be added in this project.
 
 # Assistant corrections
-- [ ] Serve approved public catalog PDFs through this app and check HiTHIUM in the viewer.
-- [ ] Correct capacity/model selection and preserve corrected product references.
-- [ ] Send technical compatibility questions to the assistant with relevant product evidence.
-- [ ] Remove return-to-start from the assistant without changing other screens.
-- [ ] Run regression tests and browser checks.
+- [x] Serve approved public catalog PDFs through this app; real HiTHIUM pages rendered in the assistant.
+- [x] Correct capacity/model selection: ask UF5000 vs Fidus, never M5 for five-kilo; UF5000 and «كتالوجها» checked in the browser.
+- [x] Send technical compatibility questions to the assistant with both product contexts; live answer avoids a catalog-search failure and does not claim unverified compatibility.
+- [x] Remove return-to-start from the assistant without changing other screens.
+- [x] Run regression tests and browser checks: full suite passed (158 files / 1,038 tests), latest follow-up regressions passed; desktop and 426px phone checks covered live HiTHIUM rendering, UF5000 continuity and a technical compatibility reply.

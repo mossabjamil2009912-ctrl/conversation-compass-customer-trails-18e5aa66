@@ -288,7 +288,7 @@ export function CatalogAssistant({
       productReferenceRef.current = nextProductReference(q, previous);
       const f = await catalogMutation.mutateAsync({ data: { text: resolved, ...(previous ? { previous } : {}) } });
       if (f) {
-        if (f.kind === "one") productReferenceRef.current = f.title;
+        if (f.kind === "one") productReferenceRef.current = `كتالوج ${f.title}`;
         const reply: Msg =
           f.kind === "one"
             ? {

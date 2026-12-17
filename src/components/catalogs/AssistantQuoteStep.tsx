@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { QuoteResult, AnswerValue } from "@/lib/customer-quote-engine";
+import { assistantStepOptions } from "@/lib/assistant-quote-flow";
 export function AssistantQuoteStep({
   result,
   draft,
@@ -20,8 +21,7 @@ export function AssistantQuoteStep({
       data-testid="assistant-quote-step"
       data-step-id={step.id}
     >
-      {step.options
-        .filter((o) => !o.disabled && !step.terminal && o.id !== "reset")
+      {assistantStepOptions(step.options, !!step.terminal)
         .map((o) => (
           <Button
             key={o.id}

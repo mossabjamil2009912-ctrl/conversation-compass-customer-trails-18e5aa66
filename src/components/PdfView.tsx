@@ -65,6 +65,8 @@ export function PdfView({ url, autoRotate = true }: { url: string; autoRotate?: 
           const scale = target / base.width;
           const vp = page.getViewport({ scale, rotation: turn ? 90 : 0 });
           const c = document.createElement("canvas");
+          c.setAttribute("role", "img");
+          c.setAttribute("aria-label", `صفحة ${i} من ملف PDF`);
           c.width = Math.floor(vp.width);
           c.height = Math.floor(vp.height);
           c.style.cssText =

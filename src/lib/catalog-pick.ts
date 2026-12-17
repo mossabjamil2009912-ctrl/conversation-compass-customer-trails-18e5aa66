@@ -57,7 +57,8 @@ export const normalizeProductText = (s: string) =>
     .replace(/[أإآ]/g, "ا")
     .replace(/ى/g, "ي")
     .replace(/[\u064B-\u065F\u0640]/g, "")
-    .replace(/([\u0621-\u064A])(?=\d)|(?<=\d)([\u0621-\u064A])/g, "$1$2 ");
+    .replace(/([\u0621-\u064A])(?=\d)/g, "$1 ")
+    .replace(/(?<=\d)([\u0621-\u064A])/g, " $1");
 
 export function productRequest(text: string) {
   const t = normalizeProductText(text);
@@ -255,6 +256,12 @@ export function pickCatalog(
     .filter((c) => matchesRequestedModel(`${c.title} ${c.keywords}`, requested));
   const titles = [...new Set(mine.map((c) => c.title))];
   if (kw == null) {
+    // Several language/revision records can describe the same explicitly named model.
+    const model = productModel(requested);
+    if (model && /^(?:uf5000|fb-l-[\d.]+|m[15](?:a|c|d)?(?:-\d+)?)$/i.test(model)) {
+      const exact = [...mine].sort((a, b) => String(b.created_at ?? "").localeCompare(String(a.created_at ?? "")))[0];
+      return exact ? { kind: "one", cat: exact } : { kind: "none", options: [] };
+    }
     const primary = mine.filter((c) => (c.brand || brandOf(c.title)) === brand);
     if (primary.length === 1 && primary[0]) return { kind: "one", cat: primary[0] };
     const only = mine[0];
