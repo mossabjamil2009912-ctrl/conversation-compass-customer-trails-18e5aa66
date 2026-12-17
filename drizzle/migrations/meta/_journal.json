@@ -8,6 +8,13 @@
       "when": 1797486972691,
       "tag": "0000_import_actes_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797487238853,
+      "tag": "0001_restore_actes_snapshot_01",
+      "breakpoints": true
     }
   ]
 }
