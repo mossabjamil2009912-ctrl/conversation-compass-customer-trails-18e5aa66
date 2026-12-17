@@ -42,6 +42,7 @@ import { Route as ApiPublicBotTicketRouteImport } from './routes/api/public/bot-
 import { Route as ApiPublicCatalogAssistantRouteImport } from './routes/api/public/catalog-assistant'
 import { Route as ApiPublicCatalogCoverRouteImport } from './routes/api/public/catalog-cover'
 import { Route as ApiPublicCatalogFixQuestionRouteImport } from './routes/api/public/catalog-fix-question'
+import { Route as ApiPublicCatalogPdfRouteImport } from './routes/api/public/catalog-pdf'
 import { Route as ApiPublicCrmMediaRouteImport } from './routes/api/public/crm-media'
 import { Route as ApiPublicCustomerLinkRouteImport } from './routes/api/public/customer-link'
 import { Route as ApiPublicDesktopAppRouteImport } from './routes/api/public/desktop-app'
@@ -221,6 +222,11 @@ const ApiPublicCatalogFixQuestionRoute =
     path: '/api/public/catalog-fix-question',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicCatalogPdfRoute = ApiPublicCatalogPdfRouteImport.update({
+  id: '/api/public/catalog-pdf',
+  path: '/api/public/catalog-pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCrmMediaRoute = ApiPublicCrmMediaRouteImport.update({
   id: '/api/public/crm-media',
   path: '/api/public/crm-media',
@@ -305,6 +311,7 @@ export interface FileRoutesByFullPath {
   '/api/public/catalog-assistant': typeof ApiPublicCatalogAssistantRoute
   '/api/public/catalog-cover': typeof ApiPublicCatalogCoverRoute
   '/api/public/catalog-fix-question': typeof ApiPublicCatalogFixQuestionRoute
+  '/api/public/catalog-pdf': typeof ApiPublicCatalogPdfRoute
   '/api/public/crm-media': typeof ApiPublicCrmMediaRoute
   '/api/public/customer-link': typeof ApiPublicCustomerLinkRoute
   '/api/public/desktop-app': typeof ApiPublicDesktopAppRoute
@@ -348,6 +355,7 @@ export interface FileRoutesByTo {
   '/api/public/catalog-assistant': typeof ApiPublicCatalogAssistantRoute
   '/api/public/catalog-cover': typeof ApiPublicCatalogCoverRoute
   '/api/public/catalog-fix-question': typeof ApiPublicCatalogFixQuestionRoute
+  '/api/public/catalog-pdf': typeof ApiPublicCatalogPdfRoute
   '/api/public/crm-media': typeof ApiPublicCrmMediaRoute
   '/api/public/customer-link': typeof ApiPublicCustomerLinkRoute
   '/api/public/desktop-app': typeof ApiPublicDesktopAppRoute
@@ -393,6 +401,7 @@ export interface FileRoutesById {
   '/api/public/catalog-assistant': typeof ApiPublicCatalogAssistantRoute
   '/api/public/catalog-cover': typeof ApiPublicCatalogCoverRoute
   '/api/public/catalog-fix-question': typeof ApiPublicCatalogFixQuestionRoute
+  '/api/public/catalog-pdf': typeof ApiPublicCatalogPdfRoute
   '/api/public/crm-media': typeof ApiPublicCrmMediaRoute
   '/api/public/customer-link': typeof ApiPublicCustomerLinkRoute
   '/api/public/desktop-app': typeof ApiPublicDesktopAppRoute
@@ -439,6 +448,7 @@ export interface FileRouteTypes {
     | '/api/public/catalog-assistant'
     | '/api/public/catalog-cover'
     | '/api/public/catalog-fix-question'
+    | '/api/public/catalog-pdf'
     | '/api/public/crm-media'
     | '/api/public/customer-link'
     | '/api/public/desktop-app'
@@ -482,6 +492,7 @@ export interface FileRouteTypes {
     | '/api/public/catalog-assistant'
     | '/api/public/catalog-cover'
     | '/api/public/catalog-fix-question'
+    | '/api/public/catalog-pdf'
     | '/api/public/crm-media'
     | '/api/public/customer-link'
     | '/api/public/desktop-app'
@@ -526,6 +537,7 @@ export interface FileRouteTypes {
     | '/api/public/catalog-assistant'
     | '/api/public/catalog-cover'
     | '/api/public/catalog-fix-question'
+    | '/api/public/catalog-pdf'
     | '/api/public/crm-media'
     | '/api/public/customer-link'
     | '/api/public/desktop-app'
@@ -569,6 +581,7 @@ export interface RootRouteChildren {
   ApiPublicCatalogAssistantRoute: typeof ApiPublicCatalogAssistantRoute
   ApiPublicCatalogCoverRoute: typeof ApiPublicCatalogCoverRoute
   ApiPublicCatalogFixQuestionRoute: typeof ApiPublicCatalogFixQuestionRoute
+  ApiPublicCatalogPdfRoute: typeof ApiPublicCatalogPdfRoute
   ApiPublicCrmMediaRoute: typeof ApiPublicCrmMediaRoute
   ApiPublicCustomerLinkRoute: typeof ApiPublicCustomerLinkRoute
   ApiPublicDesktopAppRoute: typeof ApiPublicDesktopAppRoute
@@ -813,6 +826,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCatalogFixQuestionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/catalog-pdf': {
+      id: '/api/public/catalog-pdf'
+      path: '/api/public/catalog-pdf'
+      fullPath: '/api/public/catalog-pdf'
+      preLoaderRoute: typeof ApiPublicCatalogPdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/crm-media': {
       id: '/api/public/crm-media'
       path: '/api/public/crm-media'
@@ -923,6 +943,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCatalogAssistantRoute: ApiPublicCatalogAssistantRoute,
   ApiPublicCatalogCoverRoute: ApiPublicCatalogCoverRoute,
   ApiPublicCatalogFixQuestionRoute: ApiPublicCatalogFixQuestionRoute,
+  ApiPublicCatalogPdfRoute: ApiPublicCatalogPdfRoute,
   ApiPublicCrmMediaRoute: ApiPublicCrmMediaRoute,
   ApiPublicCustomerLinkRoute: ApiPublicCustomerLinkRoute,
   ApiPublicDesktopAppRoute: ApiPublicDesktopAppRoute,
