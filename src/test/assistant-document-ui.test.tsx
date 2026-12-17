@@ -12,7 +12,7 @@ vi.mock("@/lib/use-back-layer", () => ({ useBackLayer: vi.fn() }));
 beforeEach(() => {
   vi.clearAllMocks();
   Element.prototype.scrollIntoView = vi.fn();
-  fake.talk.mockResolvedValue({ token: "token-test", quoteNo: "ACTES-Q-123", handled: true, result: { step: { id: "result", terminal: true, options: [], fields: [] }, state: { answers: [] } }, draft: {} });
+  fake.talk.mockResolvedValue({ token: "token-test", quoteNo: "ACTES-Q-123", handled: true, result: { step: { id: "result", terminal: true, options: [{ id: "reset", label: "الرجوع للبداية" }], fields: [] }, state: { answers: [] } }, draft: {} });
   fake.prepare.mockResolvedValue({ ready: true, code: "DOC-0123456789ABCDEF0123", quoteNo: "ACTES-Q-123" });
   fake.download.mockResolvedValue({ url: "https://example.test/file.pdf" });
 });
@@ -29,6 +29,7 @@ async function quote() {
 }
 it("does not show the quote until clicked and replaces its button with one file", async () => {
   mount(true); await quote();
+  expect(screen.queryByRole("button", { name: "الرجوع للبداية" })).toBeNull();
   expect(screen.queryByRole("button", { name: "فتح" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "عرض السعر" }));
   const slot = screen.getByTestId("assistant-document-quote");

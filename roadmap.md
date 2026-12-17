@@ -13,8 +13,8 @@
 - [ ] Published cutover, PDF exports and native download verification: waiting for files, service connections and publishing. Native app cannot be added in this project.
 
 # Assistant corrections
-- [ ] Serve approved public catalog PDFs through this app and check HiTHIUM in the viewer.
-- [ ] Correct capacity/model selection and preserve corrected product references.
-- [ ] Send technical compatibility questions to the assistant with relevant product evidence.
-- [ ] Remove return-to-start from the assistant without changing other screens.
+- [x] Serve approved public catalog PDFs through this app; real HiTHIUM pages rendered in the assistant.
+- [x] Correct capacity/model selection: ask UF5000 vs Fidus, never M5 for five-kilo; UF5000 and «كتالوجها» checked in the browser.
+- [x] Send technical compatibility questions to the assistant with both product contexts; live answer avoids a catalog-search failure and does not claim unverified compatibility.
+- [x] Remove return-to-start from the assistant without changing other screens.
 - [ ] Run regression tests and browser checks.
