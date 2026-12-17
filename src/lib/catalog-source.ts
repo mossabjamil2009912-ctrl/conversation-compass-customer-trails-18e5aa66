@@ -2,6 +2,16 @@ import { z } from "zod";
 import { documentType } from "./catalog-pick";
 
 export const CATALOG_ORIGIN = "https://catalog-project-compass.lovable.app";
+/** Only the approved catalog routes need same-origin delivery; leave working asset links alone. */
+export function catalogPdfUrl(url: string): string {
+  try {
+    const parsed = new URL(url);
+    const id = parsed.pathname.match(/^\/catalogs\/([0-9a-f-]{36})\.pdf$/i)?.[1];
+    return parsed.origin === CATALOG_ORIGIN && id
+      ? `/api/public/catalog-pdf?id=${encodeURIComponent(id)}`
+      : url;
+  } catch { return url; }
+}
 const sourceUrl = z.string().url().refine((url) => new URL(url).origin === CATALOG_ORIGIN,
   "ملف خارج المصدر المعتمد");
 const catalog = z.object({

@@ -10,3 +10,10 @@
 - [ ] Catalog PDFs/covers and welcome image: waiting for original file bytes; source links are unavailable.
 - [ ] External providers and schedules: waiting for n8n, messaging and inverter connections and credentials.
 - [ ] Published cutover, PDF exports and native download verification: waiting for files, service connections and publishing. Native app cannot be added in this project.
+
+# Assistant corrections
+- [ ] Serve approved public catalog PDFs through this app and check HiTHIUM in the viewer.
+- [ ] Correct capacity/model selection and preserve corrected product references.
+- [ ] Send technical compatibility questions to the assistant with relevant product evidence.
+- [ ] Remove return-to-start from the assistant without changing other screens.
+- [ ] Run regression tests and browser checks.

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { RotateCw, ZoomIn, ZoomOut } from "lucide-react";
 import { usePinchZoom } from "@/lib/use-pinch-zoom";
+import { catalogPdfUrl } from "@/lib/catalog-source";
 
 // Renders every PDF page as a sharp image so phones show it inline.
 // Wide pages (like the SLD) turn sideways on portrait phones to fill the screen; zoom stays crisp.
@@ -19,6 +20,7 @@ export function PdfView({ url, autoRotate = true }: { url: string; autoRotate?: 
   const docRef = useRef<{ url: string; doc: Promise<PDFDocumentProxy> } | null>(null);
   useEffect(() => {
     let dead = false;
+    setErr("");
     (async () => {
       try {
         // Load the file once per url; rotating or re-rendering reuses it.
@@ -30,7 +32,7 @@ export function PdfView({ url, autoRotate = true }: { url: string; autoRotate?: 
               const worker = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
               pdfjs.GlobalWorkerOptions.workerSrc = worker;
               return pdfjs.getDocument({
-                url,
+                url: catalogPdfUrl(url),
                 standardFontDataUrl: "/pdf-fonts/",
                 useSystemFonts: false,
                 disableFontFace: true,
@@ -113,7 +115,7 @@ export function PdfView({ url, autoRotate = true }: { url: string; autoRotate?: 
         <p className="p-4 text-center text-sm text-destructive">تعذر عرض التقرير: {err}</p>
       ) : null}
       <div ref={box} style={{ width: `${zoom * 100}%` }}>
-        <p className="p-6 text-center text-sm text-muted-foreground">جارٍ تحميل التقرير...</p>
+        {!err && <p className="p-6 text-center text-sm text-muted-foreground">جارٍ تحميل التقرير...</p>}
       </div>
     </div>
   );

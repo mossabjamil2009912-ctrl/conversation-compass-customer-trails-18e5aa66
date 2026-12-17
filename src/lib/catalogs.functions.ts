@@ -2,6 +2,7 @@
 // Tables catalog_* are server-only; files live in the private "catalogs" storage bucket.
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { catalogPdfUrl } from "./catalog-source";
 
 function check(pw: string) {
   const real = process.env["DASHBOARD_PASSWORD"];
@@ -37,8 +38,8 @@ export const getCatalog = createServerFn({ method: "POST" })
       ? {
           id: entry.id,
           title: entry.title,
-          file_url: entry.file_url,
-          download_url: entry.media_type === "youtube" ? null : entry.file_url,
+          file_url: entry.media_type === "pdf" ? catalogPdfUrl(entry.file_url) : entry.file_url,
+          download_url: entry.media_type === "youtube" ? null : entry.media_type === "pdf" ? catalogPdfUrl(entry.file_url) : entry.file_url,
           media_type: entry.media_type,
         }
       : null;
@@ -67,7 +68,7 @@ export const findCatalogFile = createServerFn({ method: "POST" })
     if (!req) return null;
     const { assistantCatalogLibrary } = await import("./product-document-source.server");
     const catalogs = await assistantCatalogLibrary(req.brand, req.kw);
-    const r = pickCatalog(catalogs, req.brand, req.kw, documentType(text));
+    const r = pickCatalog(catalogs, req.brand, req.kw, documentType(text), text);
     if (r.kind !== "one") return { kind: r.kind, kw: req.kw, options: r.options } as const;
     return {
       kind: "one",
@@ -75,7 +76,7 @@ export const findCatalogFile = createServerFn({ method: "POST" })
       options: [],
       id: r.cat.id,
       title: r.cat.title,
-      url: catalogs.find((c) => c.id === r.cat.id)?.file_url ?? null,
+      url: catalogPdfUrl(catalogs.find((c) => c.id === r.cat.id)?.file_url ?? "") || null,
       media_type: catalogs.find((c) => c.id === r.cat.id)?.media_type ?? "pdf",
     } as const;
   });

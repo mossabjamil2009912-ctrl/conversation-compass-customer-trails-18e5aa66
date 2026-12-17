@@ -21,7 +21,7 @@ export function AssistantQuoteStep({
       data-step-id={step.id}
     >
       {step.options
-        .filter((o) => !o.disabled && (!step.terminal || o.id === "reset"))
+        .filter((o) => !o.disabled && !step.terminal && o.id !== "reset")
         .map((o) => (
           <Button
             key={o.id}

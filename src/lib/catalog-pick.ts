@@ -25,6 +25,7 @@ const digits = (s: string) =>
 
 export function brandOf(s: string): string | null {
   const t = normalizeProductText(s);
+  if (/\buf\s*5000\b/i.test(t)) return "pylontech";
   const direct = BRANDS.find(([r]) => r.test(t))?.[1];
   if (direct) return direct;
   // A unique one-character typo in a long brand name is safe to resolve; short names are not.
@@ -60,7 +61,9 @@ export const normalizeProductText = (s: string) =>
 
 export function productRequest(text: string) {
   const t = normalizeProductText(text);
-  const kw = t.match(/\d+(?:\.\d+)?/);
+  // Numbers embedded in a model (M5A, UF5000) are not a stated capacity.
+  const capacityText = t.replace(/[a-z]+(?=\d)/gi, (word) => brandOf(word) ? " " : word);
+  const kw = capacityText.match(/(?:^|[^a-z\d.])(\d+(?:\.\d+)?)(?![a-z\d.])/i);
   const brand =
     brandOf(t) ??
     t
@@ -69,7 +72,36 @@ export function productRequest(text: string) {
         " ",
       )
       .trim();
-  return { brand, kw: kw ? Number(kw[0]) : null };
+  return { brand, kw: kw ? Number(kw[1]) : null };
+}
+
+/** Engineering questions are not requests for a compatibility PDF or installation manual. */
+export function isTechnicalQuestion(text: string): boolean {
+  const t = normalizeProductText(text);
+  const fileRequest = /كتالوج|كاتالوج|داتا\s*شيت|datasheet|catalog|pdf|ملف|قائمة|جدول|شهادة|دليل|manual/.test(t);
+  return !fileRequest && /تتوافق|يتوافق|توافق|متوافق|compatible|compatibility|كيف.*(?:اربط|اوصل|اتصل|ركب)|طريقة.*(?:ربط|توصيل|تركيب)|هل.*(?:يركب|يعمل|يدعم|ينفع)/.test(t);
+}
+
+/** Model/family identity is separate from capacity, and survives document follow-ups. */
+export function productModel(text: string): string | null {
+  const t = normalizeProductText(text);
+  return t.match(/\buf\s*5000\b/i)?.[0]?.replace(/\s/g, "") ??
+    t.match(/\bfb-l-[\d.]+(?:-pro|-pk)?\b/i)?.[0] ??
+    t.match(/(?:fidus|ف[يى]دوس)(?:\s+(?:plus|pro|بلس|برو))?/i)?.[0] ??
+    t.match(/\bm[15](?:a|c|d)?(?:-\d+)?\b/i)?.[0] ?? null;
+}
+
+export function matchesRequestedModel(text: string, requested: string): boolean {
+  const model = productModel(requested);
+  if (!model) return true;
+  const t = normalizeProductText(text);
+  if (/fidus|ف[يى]دوس/.test(model)) {
+    if (!/fidus|ف[يى]دوس/.test(t)) return false;
+    if (/pro|برو/.test(model)) return /pro|برو/.test(t);
+    if (/plus|بلس/.test(model)) return /plus|بلس/.test(t);
+    return true;
+  }
+  return new RegExp(`(?:^|[^a-z0-9])${model.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z0-9])`, "i").test(t);
 }
 
 export function matchesProductBrand(text: string, brand: string) {
@@ -92,6 +124,7 @@ export function documentType(text: string): string {
 /** Detects a catalog request; returns brand and optional power in kW. */
 export function parseCatalogRequest(text: string): { brand: string; kw: number | null } | null {
   const t = digits(text);
+  if (isTechnicalQuestion(t)) return null;
   if (
     !/كتالوج|كاتالوج|كتلوج|كتالوك|كاتلوج|كتالوق|داتا ?شيت|داتاشيت|datasheet|data ?sheet|catalog|بروشور|نشرة|دليل|دليلات|manual|شهاد|certificate|فيديو|فديو|video|ضمان|warranty|توافق|compatibility|guide|إرشاد|ارشاد|طريقة التركيب|تركيب/i.test(
       t,
@@ -100,13 +133,17 @@ export function parseCatalogRequest(text: string): { brand: string; kw: number |
     return null;
   const brand = productRequest(t).brand;
   if (!brand) return null;
-  const m = t.match(/(\d+(?:\.\d+)?)/);
-  return { brand, kw: m ? Number(m[1]) : null };
+  return { brand, kw: productRequest(t).kw };
 }
 
 /** Resolve only an unambiguous document follow-up; never replace an explicitly named product. */
 export function contextualCatalogText(text: string, previous?: string): string {
-  if (!previous || brandOf(text)) return text;
+  if (!previous || isTechnicalQuestion(text)) return text;
+  const explicitModel = productModel(text);
+  if (explicitModel && !/كتالوج|catalog|دليل|manual/i.test(text) && /كتالوج|catalog|دليل|manual/i.test(previous))
+    return `كتالوج ${text} ${brandOf(text) ?? brandOf(previous) ?? ""}`;
+  if (explicitModel && !brandOf(text)) return `${text} ${brandOf(previous) ?? ""}`;
+  if (brandOf(text)) return text;
   const t = normalizeProductText(text);
   if (/دليله|دليلها|كتالوجه|كتالوجها|ملفه|ملفها|شهادته|ضمانه/.test(t)) {
     const type = /دليل/.test(t)
@@ -118,14 +155,24 @@ export function contextualCatalogText(text: string, previous?: string): string {
           : "كتالوج";
     return `${type} ${previous}`;
   }
-  if (/^\s*[\d.]+\s*(?:كيلو|kw|kwh|وات|w)?\s*$/i.test(t))
-    return `${previous.replace(/[\d٠-٩۰-۹]+(?:\.[\d٠-٩۰-۹]+)?/g, "")} ${text}`;
+  if (/^(?:اقصد\s*)?[\d.]+\s*(?:كيلو(?:وات)?(?:\s*ساعة)?|kw|kwh|وات|w)?\s*(?:اقصد)?[؟?!]*$/i.test(t)) {
+    const brand = brandOf(previous);
+    return `${/كتالوج|catalog|دليل|manual/i.test(previous) ? "كتالوج " : ""}${brand ?? previous.replace(/[\d٠-٩۰-۹]+(?:\.[\d٠-٩۰-۹]+)?/g, "")} ${text}`;
+  }
   return text;
+}
+
+export function nextProductReference(text: string, previous = ""): string {
+  if (isTechnicalQuestion(text)) return previous;
+  const resolved = contextualCatalogText(text, previous);
+  return brandOf(resolved) || productModel(resolved) ? resolved : previous;
 }
 
 function covers(c: PickCat, kw: number): number {
   let s = 0;
   const model = digits(`${c.title} ${c.keywords}`);
+  // A five-kilo residential request must never match PowerCube M5 by its model digit.
+  if (kw >= 5 && kw < 6 && /pylon|بايلون|fidus|فيدوس/i.test(model) && /\bm[15](?:a|c|d)?(?:-|\b)/i.test(model)) return 0;
   for (const r of model.matchAll(/\((\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\)/g)) {
     if (kw >= Number(r[1]) - 0.5 && kw <= Number(r[2]) + 0.5)
       s = Math.max(s, 9 + 1 / Math.max(1, Number(r[2]) - Number(r[1])));
@@ -148,15 +195,18 @@ function covers(c: PickCat, kw: number): number {
     !titleRanges.length &&
     explicit.length &&
     !explicit.includes(kw) &&
+    !explicit.some((n) => Number.isInteger(kw) && n > kw && n < kw + 0.5) &&
     (c.doc_type || documentType(c.title)) === "datasheet"
   )
     return 0;
   if (explicit.includes(kw) || exact) s = Math.max(s, 8);
   // Model codes carry the capacity without a unit: FB-L-16 is the 16 kWh unit.
-  if (new RegExp(`(^|[^\\d.])${kw}(?![\\d.])`, "i").test(model)) s = Math.max(s, 6);
+  if (new RegExp(`(^|[^a-z\\d.])${kw}(?![a-z\\d.])`, "i").test(model)) s = Math.max(s, 6);
   // "5 kW" asks for the 5.12 unit: whole-number requests match a decimal model code.
-  if (Number.isInteger(kw) && new RegExp(`(^|[^\\d.])${kw}\\.\\d+(?![\\d.])`).test(model))
+  if (Number.isInteger(kw) && new RegExp(`(^|[^a-z\\d.])${kw}\\.\\d+(?![a-z\\d.])`).test(model))
     s = Math.max(s, 6);
+  if (kw === 5 && /5\.12\s*(?:kwh|كيلو)/i.test(model)) s = Math.max(s, 8);
+  if ((kw === 5 || kw === 5.12) && /\buf\s*5000\b/i.test(model)) s = Math.max(s, 8);
   const words = digits(`${c.title} ${c.keywords}`).replace(/[–—]/g, "-");
   for (const r of words.matchAll(/(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)/g)) {
     if (kw >= Number(r[1]) - 0.5 && kw <= Number(r[2]) + 0.5) s = Math.max(s, 5);
@@ -182,6 +232,7 @@ export function pickCatalog(
   brand: string,
   kw: number | null,
   type = "datasheet",
+  requested = "",
 ): PickResult {
   // Arabic "شهادة" covers both conformity certificates and warranty cards.
   const family =
@@ -200,7 +251,8 @@ export function pickCatalog(
         matchesProductBrand(`${c.title} ${c.keywords}`, brand) ||
         (brand === "fidus" && /fidus|ف[يى]دوس/i.test(`${c.title} ${c.keywords}`)),
     )
-    .filter((c) => family.includes(c.doc_type || documentType(c.title)));
+    .filter((c) => family.includes(c.doc_type || documentType(c.title)))
+    .filter((c) => matchesRequestedModel(`${c.title} ${c.keywords}`, requested));
   const titles = [...new Set(mine.map((c) => c.title))];
   if (kw == null) {
     const primary = mine.filter((c) => (c.brand || brandOf(c.title)) === brand);
@@ -216,5 +268,9 @@ export function pickCatalog(
       (a, b) =>
         b.s - a.s || String(b.c.created_at ?? "").localeCompare(String(a.c.created_at ?? "")),
     );
+  if (brand === "pylontech" && (kw === 5 || kw === 5.12) && !productModel(requested)) {
+    const families = new Set(scored.map(({ c }) => /\buf\s*5000\b/i.test(`${c.title} ${c.keywords}`) ? "UF5000" : /fidus|فيدوس/i.test(`${c.title} ${c.keywords}`) ? "Fidus" : c.title));
+    if (families.size > 1) return { kind: "ask", options: [...families] };
+  }
   return scored[0] ? { kind: "one", cat: scored[0].c } : { kind: "none", options: titles };
 }

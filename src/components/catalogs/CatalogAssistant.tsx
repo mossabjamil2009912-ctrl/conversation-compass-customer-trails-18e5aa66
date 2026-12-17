@@ -1,6 +1,6 @@
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { brandOf } from "@/lib/catalog-pick";
+import { brandOf, contextualCatalogText, nextProductReference, productModel, isTechnicalQuestion } from "@/lib/catalog-pick";
 import { AssistantFileCard, type AssistantFile } from "./AssistantFileCard";
 import { assistantDelivery, assistantRequestLink, assistantRequestNotice } from "@/lib/assistant-presentation";
 import { talkQuote } from "@/lib/assistant-quote.functions";
@@ -54,6 +54,8 @@ export function CatalogAssistant({
   active = true,
 }: { launcher?: (open: () => void) => ReactNode; side?: "left" | "right"; customer?: boolean; active?: boolean } = {}) {
   const quoteTurn = useServerFn(talkQuote);
+  const catalogTurn = useServerFn(findCatalogFile);
+  const catalogMutation = useMutation({ mutationFn: catalogTurn });
   const quoteMutation = useMutation({ mutationFn: quoteTurn });
   const prepareDocument = useServerFn(prepareAssistantDocument);
   const finishDocument = useServerFn(finishAssistantDocument);
@@ -282,8 +284,11 @@ export function CatalogAssistant({
         productReferenceRef.current ||
         msgs.filter((m) => m.role === "user" && brandOf(m.content)).at(-1)?.content ||
         msgs.filter((m) => m.role === "user").at(-1)?.content;
-      const f = await findCatalogFile({ data: { text: q, ...(previous ? { previous } : {}) } });
+      const resolved = contextualCatalogText(q, previous);
+      productReferenceRef.current = nextProductReference(q, previous);
+      const f = await catalogMutation.mutateAsync({ data: { text: resolved, ...(previous ? { previous } : {}) } });
       if (f) {
+        if (f.kind === "one") productReferenceRef.current = f.title;
         const reply: Msg =
           f.kind === "one"
             ? {
@@ -315,7 +320,7 @@ export function CatalogAssistant({
         return;
       }
       let followup: Awaited<ReturnType<typeof talkQuote>> | undefined;
-      if (option || wantsQuote(q) || wantsStudy(q) || quoteToken) {
+      if (!isTechnicalQuestion(q) && (option || wantsQuote(q) || wantsStudy(q) || quoteToken)) {
         const r = await quoteMutation.mutateAsync({
           data: {
             ...(quoteToken ? { token: quoteToken } : {}),
@@ -327,7 +332,7 @@ export function CatalogAssistant({
           },
         });
         setQuoteToken(r.token);
-        productReferenceRef.current = r.productReference;
+        if (r.productReference) productReferenceRef.current = r.productReference;
         followup = r;
         if (r.handled) {
 
@@ -357,17 +362,8 @@ export function CatalogAssistant({
           ...(password ? { "x-actes-assistant-password": password } : {}),
         },
         body: JSON.stringify({
-          messages: [
-            ...(productReferenceRef.current
-              ? [
-                  {
-                    role: "user",
-                    content: `المنتج المقصود في المتابعة: ${productReferenceRef.current}`,
-                  },
-                ]
-              : []),
-            ...next.slice(-16).map(({ role, content }) => ({ role, content })),
-          ],
+          productReference: productReferenceRef.current,
+          messages: next.slice(-16).map(({ role, content }) => ({ role, content })),
         }),
       });
       if (voice) {
@@ -407,6 +403,10 @@ export function CatalogAssistant({
           return c;
         });
       }
+      // A single named model in a technical answer becomes the referent of «كتالوجها».
+      const models = [...new Set((out.match(/\buf\s*5000\b|\bfb-l-[\d.]+(?:-pro|-pk)?\b|(?:fidus|فيدوس)(?:\s+(?:plus|pro|بلس|برو))?/gi) ?? []).map((s) => productModel(s)).filter(Boolean))];
+      if (!isTechnicalQuestion(q) && models.length === 1 && models[0])
+        productReferenceRef.current = `${brandOf(productReferenceRef.current) ?? "pylontech"} ${models[0]}`;
       if (followup && !followup.result.step.terminal) {
         const reminder = [followup.result.step.title, followup.result.step.description]
           .filter(Boolean)
