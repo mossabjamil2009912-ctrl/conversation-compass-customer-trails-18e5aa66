@@ -2,44 +2,44 @@
   {
     "capability": "code",
     "source": "ACTES routes and components",
-    "outcome": "import",
-    "status": "in_progress",
-    "next_action": "Verify imported screens"
+    "outcome": "imported",
+    "status": "verified",
+    "next_action": "ACTES routes and screens imported; entry, sales, orders, catalogs, engineer portal and assistant controls checked on desktop and phone."
   },
   {
     "capability": "schema",
     "source": "Source PostgreSQL migrations",
-    "outcome": "migrate",
-    "status": "in_progress",
-    "next_action": "Apply schema in Lovable Cloud"
+    "outcome": "migrated",
+    "status": "verified",
+    "next_action": "Source schema applied in Lovable Cloud; generated types and private storage configured."
   },
   {
     "capability": "records",
-    "source": "Historical SQL only; no sanitized record exports",
-    "outcome": "migrate",
-    "status": "pending",
-    "next_action": "Supply CSV or JSON exports"
+    "source": "User-approved repository snapshot in docs/data/latest, normalized and sanitized before import",
+    "outcome": "migrated",
+    "status": "verified",
+    "next_action": "5,499 sanitized snapshot records restored across 29 tables; all table counts match. Quotes and catalogs retain parent links; five source readings lack matching stations and were preserved."
   },
   {
     "capability": "auth identities",
     "source": "Phone-based team access and shared administrator password",
     "outcome": "migrate",
     "status": "pending",
-    "next_action": "Verify identity mapping and secure access setup"
+    "next_action": "Supply original account IDs and verified emails for account migration. Snapshot has five phone-based team records, no exported auth accounts; email verification/password setup not migrated."
   },
   {
     "capability": "authorization",
     "source": "Source handler password and session checks",
-    "outcome": "preserve",
-    "status": "in_progress",
-    "next_action": "Test unauthorized requests"
+    "outcome": "preserved",
+    "status": "partially_verified",
+    "next_action": "Administrator sign-in, note saving and unsigned bot/job rejection checked. Source phone-based team access is preserved, not verified as account authentication."
   },
   {
     "capability": "uploaded file bytes",
     "source": "Bundled public media and remote storage references",
-    "outcome": "preserve",
-    "status": "in_progress",
-    "next_action": "Copy bundled media; supply storage export for remote files"
+    "outcome": "partial",
+    "status": "blocked",
+    "next_action": "Bundled media copied. Catalog PDF/cover bytes and welcome image belong to the source project; source-hosted downloads return 404. Bundled quote-header image is an explicit welcome fallback."
   },
   {
     "capability": "external providers",
@@ -51,16 +51,16 @@
   {
     "capability": "AI",
     "source": "Lovable AI Gateway SDK",
-    "outcome": "preserve",
-    "status": "in_progress",
-    "next_action": "Generate model types and verify"
+    "outcome": "preserved",
+    "status": "partially_verified",
+    "next_action": "Existing GPT-6 Astra and Gemini 3.8 TTS preserved; workspace model contracts generated. Assistant controls tested; live text and speech generation not exercised."
   },
   {
     "capability": "public endpoints",
     "source": "Bot hooks, report links and scheduled job targets",
-    "outcome": "preserve",
-    "status": "in_progress",
-    "next_action": "Test authorization; configure external callers"
+    "outcome": "preserved",
+    "status": "partially_verified",
+    "next_action": "Source public endpoints retained; unsigned bot and scheduled-job requests reject with 401. External callers and callback cutover still require service connections."
   },
   {
     "capability": "schedules",
@@ -86,8 +86,15 @@
   {
     "capability": "verification",
     "source": "Browser and imported tests",
-    "outcome": "verify",
-    "status": "in_progress",
-    "next_action": "Run checks"
+    "outcome": "verified_core",
+    "status": "partially_verified",
+    "next_action": "Build OK; all 1,021 tests in 156 files passed. Browser checks cover desktop and phone entry, sales login, saved notes, orders, catalogs, engineer portal and assistant controls. PDF exports, native downloads and external service execution unverified."
+  },
+  {
+    "capability": "conversation history",
+    "source": "Approved 29-table snapshot has no messages table export",
+    "outcome": "pending",
+    "status": "blocked",
+    "next_action": "Supply a current messages CSV or JSON export; customer last-message summaries are restored but full history is absent."
   }
 ]

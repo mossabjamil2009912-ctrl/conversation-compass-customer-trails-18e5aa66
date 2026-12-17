@@ -1,7 +1,11 @@
 # Import ACTES
-- [x] Verify imported entry and protected sales screens; 1,021 tests passed.
-- [x] Apply source schema and regenerate Cloud types.
-- [ ] Verify saved-data operations after access setup.
-- [ ] Restore the user-approved repository snapshot; validate counts and relations.
-- [ ] User account migration: no account export provided; source phone-based access remains separate.
-- [ ] External services, remote files, schedules and cutover: waiting for source connections and credentials.
+- [x] Import ACTES screens and bundled media; retain target runtime and Cloud clients.
+- [x] Apply the source schema, private file stores and generated types.
+- [x] Restore the approved 5,499-record snapshot and verify all 29 table counts.
+- [x] Check desktop and phone screens, administrator access, note saving and unsigned-request rejection.
+- [x] Pass all 1,021 imported tests and the current build check.
+- [ ] Full conversation history: waiting for a messages CSV or JSON export.
+- [ ] User account migration: waiting for original account IDs and verified email addresses.
+- [ ] Catalog PDFs/covers and welcome image: waiting for original file bytes; source links are unavailable.
+- [ ] External providers and schedules: waiting for n8n, messaging and inverter connections and credentials.
+- [ ] Published cutover, PDF exports and native download verification: waiting for files, service connections and publishing. Native app cannot be added in this project.
