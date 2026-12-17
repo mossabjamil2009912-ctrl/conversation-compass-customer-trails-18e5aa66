@@ -96,5 +96,12 @@
     "outcome": "pending",
     "status": "blocked",
     "next_action": "Supply a current messages CSV or JSON export; customer last-message summaries are restored but full history is absent."
+  },
+  {
+    "capability": "external catalog library",
+    "source": "catalogs.functions delegates browsing to remoteList in catalog-remote.server.ts",
+    "outcome": "preserved",
+    "status": "blocked",
+    "next_action": "Source external catalog service returns no available entries in the checked library; restored Cloud catalog records do not replace this external service. Restore its service or approve switching catalog browsing to the imported records."
   }
 ]
