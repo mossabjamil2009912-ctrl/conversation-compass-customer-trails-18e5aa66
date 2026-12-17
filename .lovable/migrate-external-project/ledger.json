@@ -1,0 +1,93 @@
+[
+  {
+    "capability": "code",
+    "source": "ACTES routes and components",
+    "outcome": "import",
+    "status": "in_progress",
+    "next_action": "Verify imported screens"
+  },
+  {
+    "capability": "schema",
+    "source": "Source PostgreSQL migrations",
+    "outcome": "migrate",
+    "status": "in_progress",
+    "next_action": "Apply schema in Lovable Cloud"
+  },
+  {
+    "capability": "records",
+    "source": "Historical SQL only; no sanitized record exports",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Supply CSV or JSON exports"
+  },
+  {
+    "capability": "auth identities",
+    "source": "Phone-based team access and shared administrator password",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Verify identity mapping and secure access setup"
+  },
+  {
+    "capability": "authorization",
+    "source": "Source handler password and session checks",
+    "outcome": "preserve",
+    "status": "in_progress",
+    "next_action": "Test unauthorized requests"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "Bundled public media and remote storage references",
+    "outcome": "preserve",
+    "status": "in_progress",
+    "next_action": "Copy bundled media; supply storage export for remote files"
+  },
+  {
+    "capability": "external providers",
+    "source": "n8n, QuickConnect, Firebase and inverter APIs",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Connect services and provide secrets securely"
+  },
+  {
+    "capability": "AI",
+    "source": "Lovable AI Gateway SDK",
+    "outcome": "preserve",
+    "status": "in_progress",
+    "next_action": "Generate model types and verify"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "Bot hooks, report links and scheduled job targets",
+    "outcome": "preserve",
+    "status": "in_progress",
+    "next_action": "Test authorization; configure external callers"
+  },
+  {
+    "capability": "schedules",
+    "source": "Job endpoint source only",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Confirm existing schedules and cutover"
+  },
+  {
+    "capability": "native shells",
+    "source": "Capacitor and desktop download references",
+    "outcome": "blocked",
+    "status": "pending",
+    "next_action": "Native app cannot be added in this project; external binaries not bundled"
+  },
+  {
+    "capability": "cutover",
+    "source": "Published URL and service callers",
+    "outcome": "pending",
+    "status": "pending",
+    "next_action": "Publish verified changes and update callers"
+  },
+  {
+    "capability": "verification",
+    "source": "Browser and imported tests",
+    "outcome": "verify",
+    "status": "in_progress",
+    "next_action": "Run checks"
+  }
+]
