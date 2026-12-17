@@ -25,6 +25,7 @@ const digits = (s: string) =>
 
 export function brandOf(s: string): string | null {
   const t = normalizeProductText(s);
+  if (/\buf\s*5000\b/i.test(t)) return "pylontech";
   const direct = BRANDS.find(([r]) => r.test(t))?.[1];
   if (direct) return direct;
   // A unique one-character typo in a long brand name is safe to resolve; short names are not.
@@ -139,6 +140,8 @@ export function parseCatalogRequest(text: string): { brand: string; kw: number |
 export function contextualCatalogText(text: string, previous?: string): string {
   if (!previous || isTechnicalQuestion(text)) return text;
   const explicitModel = productModel(text);
+  if (explicitModel && !/كتالوج|catalog|دليل|manual/i.test(text) && /كتالوج|catalog|دليل|manual/i.test(previous))
+    return `كتالوج ${text} ${brandOf(text) ?? brandOf(previous) ?? ""}`;
   if (explicitModel && !brandOf(text)) return `${text} ${brandOf(previous) ?? ""}`;
   if (brandOf(text)) return text;
   const t = normalizeProductText(text);

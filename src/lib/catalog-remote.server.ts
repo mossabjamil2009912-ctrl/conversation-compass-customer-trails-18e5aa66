@@ -1,7 +1,7 @@
 // Read-only access to the approved source. Never copy files or fall back to another library.
 import { CATALOG_ORIGIN, parseSourceLibrary } from "./catalog-source";
 import { z } from "zod";
-import { brandOf, matchesProductBrand, pickCatalog, productRequest } from "./catalog-pick";
+import { brandOf, matchesProductBrand, pickCatalog, productRequest, isTechnicalQuestion, matchesRequestedModel, contextualCatalogText } from "./catalog-pick";
 export const REMOTE_ORIGIN = CATALOG_ORIGIN;
 export type RemoteList = ReturnType<typeof parseSourceLibrary>;
 export type RemoteCatalog = RemoteList["catalogs"][number];
@@ -46,7 +46,18 @@ async function sourceSpecs(params: Record<string, string>) {
 /** Bounded, read-only retrieval: never persist profiles or download PDF files. */
 export async function remoteProductContext(questions: string[]) {
   const latest = questions.at(-1) ?? "";
-  const productQuestion = [...questions].reverse().find((q) => brandOf(q)) ?? latest;
+  const parts = latest.split(/\s+(?:مع|with|and|versus|vs\.?|مقابل)\s+/i).filter((q) => brandOf(q)).slice(0, 2);
+  if (isTechnicalQuestion(latest) && parts.length > 1) {
+    const results = [];
+    for (const part of parts) results.push(await remoteProductContext([part]));
+    return {
+      profiles: [...new Map(results.flatMap((r) => r.profiles).map((p) => [p.catalog_id, p])).values()],
+      pages: results.flatMap((r) => r.pages), unavailable: results.some((r) => r.unavailable),
+    };
+  }
+  const previous = [...questions.slice(0, -1)].reverse().find((q) => brandOf(q)) ?? "";
+  const resolved = contextualCatalogText(latest, previous);
+  const productQuestion = brandOf(resolved) ? resolved : previous || latest;
   const brand = brandOf(productQuestion);
   const { kw } = productRequest(productQuestion);
   // The source uses literal substring search, not AND search ("Solis 50" misses ranges).
@@ -60,10 +71,12 @@ export async function remoteProductContext(questions: string[]) {
       profiles = [...new Map([...profiles, ...byBrand].map((p) => [p.catalog_id, p])).values()];
     }
     if (brand) profiles = profiles.filter((p) => matchesProductBrand(`${p.title} ${(p.models ?? []).join(" ")}`, brand));
+    profiles = profiles.filter((p) => matchesRequestedModel(`${p.title} ${(p.models ?? []).join(" ")}`, productQuestion));
     if (brand && kw != null) {
       const match = pickCatalog(profiles.map((p) => ({ id: p.catalog_id, title: p.title,
-        keywords: (p.models ?? []).join(" "), doc_type: "datasheet" })), brand, kw);
-      profiles = match.kind === "one" ? profiles.filter((p) => p.catalog_id === match.cat.id) : [];
+        keywords: [(p.models ?? []).join(" "), ...(p.specs ?? []).map((s) => s.key_specs)].join(" "), doc_type: "datasheet" })), brand, kw, "datasheet", productQuestion);
+      // Ambiguity is evidence for a clarification, not permission to choose another family.
+      profiles = match.kind === "one" ? profiles.filter((p) => p.catalog_id === match.cat.id) : match.kind === "ask" ? profiles : [];
     }
     profiles = profiles.slice(0, 4);
     const pages: { title: string; page: number; content: string }[] = [];

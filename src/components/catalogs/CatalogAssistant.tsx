@@ -362,17 +362,8 @@ export function CatalogAssistant({
           ...(password ? { "x-actes-assistant-password": password } : {}),
         },
         body: JSON.stringify({
-          messages: [
-            ...(productReferenceRef.current
-              ? [
-                  {
-                    role: "user",
-                    content: `المنتج المقصود في المتابعة: ${productReferenceRef.current}`,
-                  },
-                ]
-              : []),
-            ...next.slice(-16).map(({ role, content }) => ({ role, content })),
-          ],
+          productReference: productReferenceRef.current,
+          messages: next.slice(-16).map(({ role, content }) => ({ role, content })),
         }),
       });
       if (voice) {
@@ -412,6 +403,10 @@ export function CatalogAssistant({
           return c;
         });
       }
+      // A single named model in a technical answer becomes the referent of «كتالوجها».
+      const models = [...new Set((out.match(/\buf\s*5000\b|\bfb-l-[\d.]+(?:-pro|-pk)?\b|(?:fidus|فيدوس)(?:\s+(?:plus|pro|بلس|برو))?/gi) ?? []).map((s) => productModel(s)).filter(Boolean))];
+      if (!isTechnicalQuestion(q) && models.length === 1 && models[0])
+        productReferenceRef.current = `${brandOf(productReferenceRef.current) ?? "pylontech"} ${models[0]}`;
       if (followup && !followup.result.step.terminal) {
         const reminder = [followup.result.step.title, followup.result.step.description]
           .filter(Boolean)
