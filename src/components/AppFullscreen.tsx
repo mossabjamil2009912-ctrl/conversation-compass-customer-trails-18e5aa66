@@ -8,9 +8,18 @@ export function AppFullscreen() {
   const [pending, setPending] = useState(false);
   useEffect(() => {
     const changed = () => setFullscreen(document.fullscreenElement === document.documentElement);
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && document.fullscreenElement === document.documentElement) {
+        void document.exitFullscreen().catch(() => {});
+      }
+    };
     changed();
     document.addEventListener("fullscreenchange", changed);
-    return () => document.removeEventListener("fullscreenchange", changed);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("fullscreenchange", changed);
+      document.removeEventListener("keydown", escape);
+    };
   }, []);
   const toggle = async () => {
     if (pending) return;
