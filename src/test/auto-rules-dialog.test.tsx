@@ -17,17 +17,17 @@ function mount() {
 }
 it("saves only the selected battery model alongside the existing capacity", async () => {
   mount();
-  fireEvent.click(screen.getByRole("button", { name: "UF5000 5.12 كيلو — BAT_UF5000", exact: true }));
-  expect(screen.getByRole("button", { name: "أي موديل", exact: true })).toHaveAttribute("aria-pressed", "false");
-  expect(screen.getByRole("button", { name: "فيدوس برو 5.12 كيلو — BAT_FIDUS_PRO_5_12K", exact: true })).toHaveAttribute("aria-pressed", "false");
-  fireEvent.click(screen.getByRole("button", { name: "حفظ القاعدة", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: "UF5000 5.12 كيلو — BAT_UF5000" }));
+  expect(screen.getByRole("button", { name: "أي موديل" })).toHaveAttribute("aria-pressed", "false");
+  expect(screen.getByRole("button", { name: "فيدوس برو 5.12 كيلو — BAT_FIDUS_PRO_5_12K" })).toHaveAttribute("aria-pressed", "false");
+  fireEvent.click(screen.getByRole("button", { name: "حفظ القاعدة" }));
   await waitFor(() => expect(fake.save).toHaveBeenCalledWith({ data: { pw: "test-only", key: "EXTRA", rules: [expect.objectContaining({ battery_keys: ["BAT_UF5000"], bat_kwh: [5.12] })] } }));
 });
 it("resets selected models to any model without clearing capacity", async () => {
   mount();
-  fireEvent.click(screen.getByRole("button", { name: "فيدوس برو 5.12 كيلو — BAT_FIDUS_PRO_5_12K", exact: true }));
-  fireEvent.click(screen.getByRole("button", { name: "أي موديل", exact: true }));
-  expect(screen.getByRole("button", { name: "أي موديل", exact: true })).toHaveAttribute("aria-pressed", "true");
-  fireEvent.click(screen.getByRole("button", { name: "حفظ القاعدة", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: "فيدوس برو 5.12 كيلو — BAT_FIDUS_PRO_5_12K" }));
+  fireEvent.click(screen.getByRole("button", { name: "أي موديل" }));
+  expect(screen.getByRole("button", { name: "أي موديل" })).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(screen.getByRole("button", { name: "حفظ القاعدة" }));
   await waitFor(() => expect(fake.save).toHaveBeenCalledWith({ data: { pw: "test-only", key: "EXTRA", rules: [expect.objectContaining({ battery_keys: [], bat_kwh: [5.12] })] } }));
 });
