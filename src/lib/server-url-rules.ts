@@ -28,12 +28,21 @@ export function deploymentFrontendUrl(origin: string): string {
 }
 
 // Keep imported settings intact while resolving source-project addresses locally.
-export function resolveFrontendUrl(input: string | null | undefined): string {
+export function resolveFrontendUrl(input: string | null | undefined, currentOrigin = DEFAULT_FRONTEND_URL): string {
+  const destination = deploymentFrontendUrl(currentOrigin);
   const normalized = input ? normalizeServerUrl(input) : null;
-  if (!normalized?.ok) return DEFAULT_FRONTEND_URL;
-  return FRONTEND_ALIAS_HOSTS.includes(new URL(normalized.url).host)
-    ? DEFAULT_FRONTEND_URL
+  if (!normalized?.ok) return destination;
+  return FRONTEND_ALIAS_HOSTS.includes(new URL(normalized.url).host) || normalized.url === DEFAULT_FRONTEND_URL
+    ? destination
     : normalized.url;
+}
+
+/** Outbound links never use an arbitrary forwarded host or an old-project fallback. */
+export function outboundAppOrigin(requestUrl: string, configured?: string): string {
+  const candidate = configured?.trim() || new URL(requestUrl).origin;
+  const normalized = normalizeServerUrl(candidate);
+  if (!normalized.ok) throw new Error("اضبط PUBLIC_APP_URL برابط التطبيق المنشور لإرسال روابط الملفات");
+  return normalized.url;
 }
 
 export function normalizeServerUrl(

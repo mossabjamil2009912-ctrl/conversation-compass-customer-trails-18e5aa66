@@ -1,4 +1,5 @@
 import type { AlertKind } from "./alerts";
+import { outboundAppOrigin } from "../server-url-rules";
 export const criticalSmsKind = (kind: AlertKind) => kind === "fault" || kind === "offline";
 export function weekWindow(now: Date) {
   const end = new Date(now.getTime() + 3 * 3600000).toISOString().slice(0, 10);
@@ -23,10 +24,10 @@ export function weeklyMeasurements(samples: Sample[], start: string, end: string
     measuredDays: days.size,
   };
 }
-export function stationReportLink(code: string) {
+export function stationReportLink(code: string, origin: string) {
   if (!/^[a-f0-9]{32}$/.test(code)) throw new Error("رمز التقرير غير صالح");
-  return `https://conversation-compass-customer-trails.lovable.app/r/${code}`;
+  return `${outboundAppOrigin(origin)}/r/${code}`;
 }
-export function weeklySmsBody(code: string) {
-  return `أكتس: تقرير منظومتك الأسبوعي\n${stationReportLink(code)}`;
+export function weeklySmsBody(code: string, origin: string) {
+  return `أكتس: تقرير منظومتك الأسبوعي\n${stationReportLink(code, origin)}`;
 }

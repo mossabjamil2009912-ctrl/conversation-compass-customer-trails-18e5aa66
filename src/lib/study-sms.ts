@@ -20,6 +20,7 @@ const SMS_HEAD: Record<StudyKind, string> = {
 export const CONTACT_PHONE = "773903901";
 export const SMS_COOLDOWN_MS = 2 * 60 * 1000;
 export const SMS_SINGLE_PART_LIMIT = 70;
+export const SMS_STUDY_LIMIT = 134;
 
 const toLatin = (s: string) => s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660));
 /** Yemeni mobile (77/78/73/71/70, 9 digits, optional 0/967/+967) → "+9677XXXXXXXX", else null. */
@@ -32,11 +33,11 @@ export function normalizeYemeniPhone(raw: string): string | null {
   return /^7[01378]\d{7}$/.test(s) ? "+967" + s : null;
 }
 
-/** The single study SMS: Arabic heading then the system-file link; must fit one 70-char Arabic segment. */
+/** One logical message; longer deployment URLs may require two Arabic SMS segments. */
 export function studySmsBody(link: string, kind: StudyKind = "system"): string {
   if (!/^https:\/\/[\x21-\x7e]+$/.test(link)) throw new Error("رابط غير صالح للرسالة");
   const body = `شركة أكتس: ${SMS_HEAD[kind]}\n${link}`;
-  if (body.length > SMS_SINGLE_PART_LIMIT) throw new Error("الرسالة أطول من رسالة واحدة");
+  if (body.length > SMS_STUDY_LIMIT) throw new Error("رابط التطبيق طويل جداً؛ استخدم نطاقاً أقصر لإرسال الرسالة");
   return body;
 }
 

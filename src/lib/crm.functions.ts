@@ -1411,13 +1411,15 @@ export const deleteBotStep = createServerFn({ method: "POST" })
 
 // Connection settings: frontend (app) URL. Installed PWAs on the old host redirect to it on start.
 async function readFrontendUrl() {
+  const { getRequest } = await import("@tanstack/react-start/server");
+  const currentOrigin = process.env["PUBLIC_APP_URL"] || new URL(getRequest().url).origin;
   const { supabaseAdmin } = await import("@/lib/db.server");
   const { data } = await supabaseAdmin
     .from("app_settings")
     .select("text_value")
     .eq("key", "frontend_url")
     .maybeSingle();
-  return resolveFrontendUrl(data?.text_value);
+  return resolveFrontendUrl(data?.text_value, currentOrigin);
 }
 
 async function probe(url: string) {
@@ -1432,10 +1434,13 @@ async function probe(url: string) {
 }
 
 // Public: returns only the frontend URL so installed apps can follow a move.
-export const getFrontendUrl = createServerFn({ method: "GET" }).handler(async () => ({
-  url: await readFrontendUrl(),
-  defaultUrl: DEFAULT_FRONTEND_URL,
-}));
+export const getFrontendUrl = createServerFn({ method: "GET" }).handler(async () => {
+  const { getRequest } = await import("@tanstack/react-start/server");
+  return {
+    url: await readFrontendUrl(),
+    defaultUrl: resolveFrontendUrl(null, process.env["PUBLIC_APP_URL"] || new URL(getRequest().url).origin),
+  };
+});
 
 export const testFrontendUrl = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ pw: z.string(), url: z.string().max(300) }).parse(d))
@@ -1451,7 +1456,10 @@ export const saveFrontendUrl = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     check(data.pw);
-    const n = normalizeServerUrl(data.reset ? DEFAULT_FRONTEND_URL : data.url);
+    const { getRequest } = await import("@tanstack/react-start/server");
+    const n = normalizeServerUrl(data.reset
+      ? process.env["PUBLIC_APP_URL"] || new URL(getRequest().url).origin
+      : data.url);
     if (!n.ok) return { ok: false, message: n.error };
     const t = await probe(n.url);
     if (!t.ok)

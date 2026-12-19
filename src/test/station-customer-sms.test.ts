@@ -31,7 +31,7 @@ it("weekly energy uses measured daily maxima rather than integrating power or su
 it("missing measurements remain unknown instead of zero", () =>
   expect(weeklyMeasurements([], "2026-12-04", "2026-12-11").totalKwh).toBeNull());
 it("report SMS carries one actual app link and fits two Arabic SMS parts", () => {
-  const body = weeklySmsBody("0123456789abcdef0123456789abcdef");
+  const body = weeklySmsBody("0123456789abcdef0123456789abcdef", "https://new-actes.example.com");
   expect(body.match(/https:\/\//g)).toHaveLength(1);
   expect(body).toContain("/r/0123456789abcdef0123456789abcdef");
   expect(body.length).toBeLessThanOrEqual(134);

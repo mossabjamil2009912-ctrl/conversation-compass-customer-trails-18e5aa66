@@ -34,3 +34,4 @@ use the editor.
 - Keep service callbacks in the imported public route handlers with caller verification; external services need independent connection and cutover verification.
 - Deliver cross-origin catalog PDFs by approved library ID through a bounded streaming route; reject arbitrary URLs and redirects to prevent SSRF without copying source files.
 - Carry only server-sealed quote-user sessions through same-origin RPC middleware, in memory, so blocked cookies do not break document ownership; never export administrator sessions or bypass membership checks.
+- Resolve outbound application links from the request URL or validated PUBLIC_APP_URL, never forwarded-host headers or old-project defaults; external workflows require their own destination configuration.

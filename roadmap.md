@@ -64,3 +64,8 @@
 
 # Application fullscreen
 - [x] Add a global fullscreen/return control across all pages using the document root, preserving dialogs and navigation. Targeted tests and browser checks on home/customer at 426px and 1280px passed, including return and Escape. Browser refusal shows an honest message.
+
+# Portable application setup
+- [ ] Resolve application/settings/study/station links from the destination deployment without changing the approved catalog source.
+- [ ] Add a credential-name-only environment example and import guide, including independent external workflow configuration.
+- [ ] Verify portable links, secret-reference coverage and build checks without sending messages or print jobs.
