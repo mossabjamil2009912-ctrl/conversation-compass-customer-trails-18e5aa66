@@ -74,6 +74,7 @@ export function CatalogAssistant({
   useBackLayer(Boolean(open && viewing), () => setViewing(null));
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pendingDocument, setPendingDocument] = useState<{ token: string; kind: DocumentKind } | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [rec, setRec] = useState(false);
   const [voiceError, setVoiceError] = useState("");
@@ -83,7 +84,7 @@ export function CatalogAssistant({
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (!pendingDocument) endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [msgs, busy]);
   useEffect(() => {
     if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
@@ -232,6 +233,18 @@ export function CatalogAssistant({
 
   function openFile(file: AssistantFile) {
     if (file.url) setViewing({ title: file.title, url: file.url, media_type: file.media_type });
+  }
+
+  async function requestDocument(token: string, kind: DocumentKind, quoteNumber?: string) {
+    if (busy) return;
+    setPendingDocument({ token, kind });
+    setBusy(true);
+    try {
+      await deliverDocument(token, kind, quoteNumber);
+    } finally {
+      setPendingDocument(null);
+      setBusy(false);
+    }
   }
 
   async function deliverDocument(token: string, kind: DocumentKind, quoteNumber?: string) {
@@ -572,15 +585,19 @@ export function CatalogAssistant({
                     {DOCUMENT_KINDS.map((kind) => {
                       const token = m.quote!.token;
                       const slot = documents[token]?.[kind];
+                      const loading = pendingDocument?.token === token && pendingDocument.kind === kind;
                       return <div key={kind} data-testid={`assistant-document-${kind}`}>
                         {slot?.file ? <AssistantFileCard file={slot.file} onOpen={openFile} /> : slot?.whatsapp ? <>
                           <p className="mb-2 text-sm leading-relaxed">{slot.notice}</p>
                           <a className="block rounded-lg bg-primary px-3 py-2 text-center text-primary-foreground" href={slot.whatsapp} target="_blank" rel="noopener noreferrer">إشعار وتأكيد الطلب عبر واتساب</a>
-                        </> : <Button className="w-full" variant="outline" disabled={busy} onClick={() => void send(DOCUMENT_LABELS[kind])}>{DOCUMENT_LABELS[kind]}</Button>}
+                        </> : <Button className="w-full" variant="outline" disabled={busy} aria-busy={loading} onClick={() => void requestDocument(token, kind, m.quote?.quoteNo ?? undefined)}>
+                          {loading && <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin text-primary" />}
+                          {loading ? <span role="status">جارٍ تجهيز {DOCUMENT_LABELS[kind]}…</span> : DOCUMENT_LABELS[kind]}
+                        </Button>}
                       </div>;
                     })}
                   </div>}
-                  {m.retryDocument && <Button className="mt-2 w-full" variant="outline" disabled={busy} onClick={() => void send(DOCUMENT_LABELS[m.retryDocument!])}>إعادة تجهيز {DOCUMENT_LABELS[m.retryDocument]}</Button>}
+                  {m.retryDocument && <Button className="mt-2 w-full" variant="outline" disabled={busy} onClick={() => { if (quoteToken) void requestDocument(quoteToken, m.retryDocument!); }}>إعادة تجهيز {DOCUMENT_LABELS[m.retryDocument]}</Button>}
                   {m.content && (
                     <button
                       onClick={() => (playing === i ? stopAudio() : speak(m.content, i))}
@@ -601,7 +618,7 @@ export function CatalogAssistant({
             </div>
           </div>
         ))}
-        {busy && (
+        {busy && !pendingDocument && (
           <div className="flex justify-end">
             <Loader2 className="h-5 w-5 animate-spin text-primary" />
           </div>
