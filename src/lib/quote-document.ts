@@ -63,8 +63,8 @@ export function quoteBody(
   .qt .items tr.it:nth-child(even) td{background:#fafafa}
   .qt td.c{text-align:center;font-weight:700}
   .qt td.m{text-align:center;font-weight:700;white-space:nowrap}
-  .qt .t{font-weight:800;font-size:17px;line-height:1.5;margin-bottom:5px;text-align:right}
-  .qt .sp{font-size:15px;line-height:1.65;text-align:right}
+  .qt .t{font-weight:800;font-size:16px;line-height:1.4;margin-bottom:5px;text-align:right}
+  .qt .sp{font-size:13px;line-height:1.35;text-align:right}
   .qt .sp .sl{padding:1px 0;border-top:1px dotted #e0e0e0;unicode-bidi:plaintext}
   .qt .sp .sl:first-child{border-top:0}
   .qt .sp b{font-weight:700;color:#222}
