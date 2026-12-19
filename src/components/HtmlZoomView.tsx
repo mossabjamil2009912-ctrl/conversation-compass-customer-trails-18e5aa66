@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ZoomIn, ZoomOut } from "lucide-react";
+import { Maximize, Minimize, X, ZoomIn, ZoomOut } from "lucide-react";
 import { clampZoom, usePinchZoom } from "@/lib/use-pinch-zoom";
+import { useDocumentFullscreen } from "@/lib/use-document-fullscreen";
 
 // 210mm A4 page + 6mm screen padding on both sides at 96 DPI (~839px).
 const BASE_WIDTH = 840;
@@ -21,6 +22,7 @@ export function HtmlZoomView({ title, html }: { title: string; html: string }) {
     doubleTapZoom: (current) =>
       current > fitRef.current * 1.1 ? fitRef.current : Math.min(MAX_ZOOM, fitRef.current * 2.2),
   });
+  const { fullscreen, toggle, exit, fullscreenStyle } = useDocumentFullscreen(scroller);
 
   // Fit A4 page width to the viewport on first layout (and keep fitZoom updated on resize).
   useEffect(() => {
@@ -66,7 +68,7 @@ export function HtmlZoomView({ title, html }: { title: string; html: string }) {
       ref={scroller}
       dir="ltr"
       className="relative min-h-0 w-full flex-1 cursor-grab overflow-auto bg-muted p-2 select-none"
-      style={{ touchAction: "pan-x pan-y" }}
+      style={{ touchAction: "pan-x pan-y", ...fullscreenStyle }}
     >
       <div className="sticky top-0 z-10 flex items-center justify-end gap-2 pb-2">
         <button
@@ -93,6 +95,10 @@ export function HtmlZoomView({ title, html }: { title: string; html: string }) {
         >
           <ZoomIn className="h-4 w-4" />
         </button>
+        <button type="button" aria-label={fullscreen ? "العودة من ملء الشاشة" : "ملء الشاشة"} title={fullscreen ? "العودة من ملء الشاشة" : "ملء الشاشة"} aria-pressed={fullscreen} className={btn} onClick={toggle}>
+          {fullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
+        </button>
+        {fullscreen && <button type="button" aria-label="إغلاق ملء الشاشة" className={btn} onClick={exit}><X className="h-4 w-4" /></button>}
       </div>
       <div
         className="relative mx-auto"

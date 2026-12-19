@@ -58,3 +58,6 @@
 # Battery model rules
 - [x] Add model selection and preserve capacity-only rules; save/reset UI tests and application/bundled WhatsApp matching pass. Full suite: 168 files / 1,096 tests.
 - [ ] Live WhatsApp legacy rules: bundled workflow updated; active external workflow still needs an approved update/publication before relying on model conditions there.
+
+# Document fullscreen
+- [x] Add fullscreen and return controls to PDF and HTML viewers; nine targeted tests pass. Browser checks at 426px and 1280px cover native fullscreen, return, X, rejected-native fallback and Escape, preserving the zoom and document.
