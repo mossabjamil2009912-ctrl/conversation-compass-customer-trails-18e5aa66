@@ -79,3 +79,22 @@ it("allows two-finger pinch to reduce below the opening size", async () => {
   expect(pages.style.width).toBe("40%");
   fireEvent.touchEnd(scroller, { touches: [] });
 });
+it("returns from fullscreen without losing the document or its zoom", async () => {
+  const view = await act(async () => mount());
+  const page = view.container.querySelector('canvas')!;
+  const pages = page.parentElement!;
+  fireEvent.click(screen.getByRole("button", { name: "تصغير" }));
+  fireEvent.click(screen.getByRole("button", { name: "ملء الشاشة", exact: true }));
+  expect(screen.getByRole("button", { name: "العودة من ملء الشاشة" })).toHaveAttribute("aria-pressed", "true");
+  expect(pages.parentElement!.style.position).toBe("fixed");
+  fireEvent.click(screen.getByRole("button", { name: "العودة من ملء الشاشة" }));
+  expect(pages.parentElement!.style.position).toBe("");
+  expect(pages.style.width).toBe("50%");
+  expect(pages.contains(page)).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "ملء الشاشة", exact: true }));
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(screen.getByRole("button", { name: "ملء الشاشة", exact: true })).toHaveAttribute("aria-pressed", "false");
+  fireEvent.click(screen.getByRole("button", { name: "ملء الشاشة", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: "إغلاق ملء الشاشة" }));
+  expect(screen.getByRole("button", { name: "ملء الشاشة", exact: true })).toBeInTheDocument();
+});

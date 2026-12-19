@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
-import { ExternalLink, RotateCw, ZoomIn, ZoomOut } from "lucide-react";
+import { ExternalLink, Maximize, Minimize, RotateCw, X, ZoomIn, ZoomOut } from "lucide-react";
 import { FileActions } from "@/components/FileActions";
 import { usePinchZoom } from "@/lib/use-pinch-zoom";
 import { catalogPdfUrl } from "@/lib/catalog-source";
 import { a4PdfBlob } from "@/lib/a4-pdf";
+import { useDocumentFullscreen } from "@/lib/use-document-fullscreen";
 
 // Renders every PDF page as a sharp image so phones show it inline.
 // Wide pages (like the SLD) turn sideways on portrait phones to fill the screen; zoom stays crisp.
@@ -33,6 +34,7 @@ export function PdfView({ url, autoRotate = true, filename = "document.pdf", pw 
   }, [file]);
   const [rotate, setRotate] = useState<boolean | null>(autoRotate ? null : false);
   const { scroller, zoom, zoomAt } = usePinchZoom({ min: 0.4, max: 5, initial: 1 });
+  const { fullscreen, toggle, exit, fullscreenStyle } = useDocumentFullscreen(scroller);
   // Zoom level the pages were last drawn for; redrawn sharp shortly after zooming stops.
   const [sharpZoom, setSharpZoom] = useState(1);
   useEffect(() => {
@@ -148,7 +150,7 @@ export function PdfView({ url, autoRotate = true, filename = "document.pdf", pw 
     <div
       ref={scroller}
       className="relative min-h-0 w-full flex-1 cursor-grab overflow-auto bg-muted p-2 select-none"
-      style={{ touchAction: "pan-x pan-y" }}
+      style={{ touchAction: "pan-x pan-y", ...fullscreenStyle }}
     >
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-xl bg-muted p-2" dir="rtl">
         <FileActions blob={file?.url === url ? file.blob : null} name={filename} pw={pw} onPrint={ready ? print : undefined} compact />
@@ -159,6 +161,10 @@ export function PdfView({ url, autoRotate = true, filename = "document.pdf", pw 
         <button type="button" aria-label="تكبير" className={btn} onClick={() => zoomAt(zoom + 0.5)}>
           <ZoomIn className="h-4 w-4" />
         </button>
+        <button type="button" aria-label={fullscreen ? "العودة من ملء الشاشة" : "ملء الشاشة"} title={fullscreen ? "العودة من ملء الشاشة" : "ملء الشاشة"} aria-pressed={fullscreen} className={btn} onClick={toggle}>
+          {fullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
+        </button>
+        {fullscreen && <button type="button" aria-label="إغلاق ملء الشاشة" className={btn} onClick={exit}><X className="h-4 w-4" /></button>}
         {autoRotate && (
           <button
             type="button"
