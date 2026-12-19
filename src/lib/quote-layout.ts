@@ -7,6 +7,7 @@ export function paginateQuoteSheets(root: HTMLElement) {
   const rows = [...table.querySelectorAll<HTMLTableRowElement>("tr.it")];
   const first = rows.filter((row) => /^(panels|batteries)$/.test(row.dataset["category"] ?? ""));
   const rest = rows.filter((row) => !first.includes(row));
+  [...first, ...rest].forEach((row, index) => { if (row.cells[0]) row.cells[0].textContent = String(index + 1); });
   const total = table.querySelector("tr.tot");
   const footer = root.querySelector(".ft");
   const header = root.querySelector(".hdr");
@@ -54,7 +55,7 @@ export function paginateQuoteSheets(root: HTMLElement) {
   };
   let current = makeSheet();
   for (const row of first) current = appendRow(row, current);
-  if (first.length && rest.length) current = makeSheet();
+  if (first.length && (rest.length || total || footer)) current = makeSheet();
   for (const row of rest) current = appendRow(row, current);
   if (total) {
     current.body.append(total);
@@ -70,9 +71,13 @@ export function paginateQuoteSheets(root: HTMLElement) {
     const itemRows = [...sheet.querySelectorAll<HTMLTableRowElement>("tr.it")];
     // Fill all but the last page; the first product page is full even in a two-page quote.
     if (index < sheets.length - 1 && body && itemRows.length) {
-      const used = [...sheet.children].reduce((sum, child) => sum + child.getBoundingClientRect().height, 0);
+      const used = Math.max(...[...sheet.children].map((child) => child.getBoundingClientRect().bottom)) - sheet.getBoundingClientRect().top;
       const extra = Math.max(0, sheet.clientHeight - used - 2) / itemRows.length;
-      itemRows.forEach((row) => { row.style.height = `${row.getBoundingClientRect().height + extra}px`; });
+      itemRows.forEach((row) => {
+        const specs = [...row.querySelectorAll<HTMLElement>(".sl")];
+        if (specs.length) specs.forEach((spec) => { spec.style.paddingBlock = `${1 + extra / (2 * specs.length)}px`; });
+        else row.style.height = `${row.getBoundingClientRect().height + extra}px`;
+      });
     }
   });
   root.dataset["paginated"] = "true";
