@@ -14,7 +14,9 @@ export const sendOfficePrint = createServerFn({ method: "POST" })
     const session = await quoteSession(process.env["QUOTE_SESSION_SECRET"]);
     const isAdmin = session.data.mode === "admin" || passwordMatches(data.pw, process.env["DASHBOARD_PASSWORD"]);
     if (!isAdmin) {
-      const access = await requireQuoteAccess(data.pw, process.env["DASHBOARD_PASSWORD"], process.env["QUOTE_SESSION_SECRET"]);
+      const access = await requireQuoteAccess(data.pw, process.env["DASHBOARD_PASSWORD"], process.env["QUOTE_SESSION_SECRET"]).catch(() => {
+        throw new Error("ادخل إلى مسار المستخدم أولاً للطباعة على طابعة المكتب، أو اختر الطباعة من هذا الجهاز");
+      });
       if (!officePrintAllowed(access.session?.data ?? {})) {
         throw new Error("طابعة المكتب متاحة لفريق أكتس والعملاء ذوي رابط موثّق؛ يمكنك الطباعة من جهازك");
       }
