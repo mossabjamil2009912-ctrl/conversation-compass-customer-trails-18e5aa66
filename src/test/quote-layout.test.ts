@@ -1,8 +1,8 @@
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { paginateQuoteSheets } from "@/lib/quote-layout";
 import { quoteBody } from "@/lib/quote-document";
 import type { Line } from "@/lib/quote-calculations";
-afterEach(() => { document.body.replaceChildren(); });
+afterEach(() => { document.body.replaceChildren(); vi.restoreAllMocks(); });
 const lines: Line[] = [
   { key: "PV_TEST", name: "ألواح", unit: "حبة", qty: 10, price: 100, specs: ["القدرة: 595 واط"] },
   { key: "INV_TEST", name: "إنفرتر", unit: "حبة", qty: 1, price: 500, specs: ["القدرة: 8 كيلوواط"] },
@@ -75,4 +75,19 @@ it("does not invent panels or batteries for quotes that contain neither", () => 
   expect(root.querySelectorAll(".quote-sheet")).toHaveLength(1);
   expect(root.querySelector("tr.it")?.textContent).toContain("إنفرتر");
   expect(root.querySelector("tr.tot")?.textContent).toContain("500.00");
+});
+it("tightens first-page spacing before splitting panels and batteries, without losing specifications", () => {
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(1000);
+  vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockImplementation(function (this: HTMLElement) {
+    if (!this.classList.contains("quote-sheet")) return 0;
+    const count = this.querySelectorAll("tr.it").length;
+    const compact = this.closest<HTMLElement>(".qt")?.style.getPropertyValue("--quote-leading") === "1.35";
+    return count >= 2 ? (compact ? 990 : 1100) : 600;
+  });
+  const root = mount();
+  const sheets = root.querySelectorAll(".quote-sheet");
+  expect(sheets).toHaveLength(2);
+  expect([...sheets[0]!.querySelectorAll("tr.it")].map((r) => r.getAttribute("data-category"))).toEqual(["panels", "batteries"]);
+  expect(root.querySelectorAll(".sl")).toHaveLength(3);
+  expect(root.style.getPropertyValue("--quote-leading")).toBe("1.35");
 });

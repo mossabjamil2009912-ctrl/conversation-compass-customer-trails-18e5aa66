@@ -32,7 +32,7 @@ export function PdfView({ url, autoRotate = true, filename = "document.pdf", pw 
     return () => URL.revokeObjectURL(preparedUrl);
   }, [file]);
   const [rotate, setRotate] = useState<boolean | null>(autoRotate ? null : false);
-  const { scroller, zoom, zoomAt } = usePinchZoom({ min: 1, max: 5, initial: 1 });
+  const { scroller, zoom, zoomAt } = usePinchZoom({ min: 0.4, max: 5, initial: 1 });
   // Zoom level the pages were last drawn for; redrawn sharp shortly after zooming stops.
   const [sharpZoom, setSharpZoom] = useState(1);
   useEffect(() => {
@@ -174,7 +174,7 @@ export function PdfView({ url, autoRotate = true, filename = "document.pdf", pw 
       {err ? (
         <p className="p-4 text-center text-sm text-destructive">تعذر عرض التقرير: {err}</p>
       ) : null}
-      <div ref={box} style={{ width: `${zoom * 100}%` }}>
+      <div ref={box} style={{ width: `${zoom * 100}%`, marginInline: zoom < 1 ? "auto" : 0 }}>
         {!err && <p className="p-6 text-center text-sm text-muted-foreground">جارٍ تحميل التقرير...</p>}
       </div>
     </div>

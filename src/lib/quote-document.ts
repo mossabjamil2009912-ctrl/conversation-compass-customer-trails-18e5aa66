@@ -59,14 +59,14 @@ export function quoteBody(
   .qt .items thead{display:table-header-group;print-color-adjust:exact}
   .qt .items thead tr{background:#ed1c24;print-color-adjust:exact}
   .qt .items th{background:#ed1c24;color:#000;font-weight:700;font-size:12px;border:1px solid #c4161d;padding:6px 2px;text-align:center;overflow-wrap:anywhere;print-color-adjust:exact}
-  .qt .items td{border:1px solid #bdbdbd;vertical-align:top;padding:7px 5px;font-size:13px;overflow-wrap:anywhere}
+  .qt .items td{border:1px solid #bdbdbd;vertical-align:top;padding:var(--quote-cell-pad,7px) 5px;font-size:13px;overflow-wrap:anywhere}
   .qt .items tr.it:nth-child(even) td{background:#fafafa}
   .qt td.c{text-align:center;font-weight:700}
   .qt td.m{text-align:center;font-weight:700;white-space:normal}
   .qt td.m .ltr{max-width:100%;overflow-wrap:anywhere}
-  .qt .t{font-weight:800;font-size:15px;line-height:1.6;margin-bottom:5px;text-align:right;white-space:normal;word-break:normal;overflow-wrap:normal}
-  .qt .sp{font-size:11.5px;line-height:1.6;text-align:right;white-space:normal;word-break:normal;overflow-wrap:break-word}
-  .qt .sp .sl{padding:1px 0;border-top:1px dotted #e0e0e0;unicode-bidi:plaintext}
+  .qt .t{font-weight:800;font-size:var(--quote-title-size,15px);line-height:var(--quote-leading,1.6);margin-bottom:5px;text-align:right;white-space:normal;word-break:normal;overflow-wrap:normal}
+  .qt .sp{font-size:var(--quote-spec-size,11.5px);line-height:var(--quote-leading,1.6);text-align:right;white-space:normal;word-break:normal;overflow-wrap:break-word}
+  .qt .sp .sl{padding:var(--quote-spec-pad,1px) 0;border-top:1px dotted #e0e0e0;unicode-bidi:plaintext}
   .qt .sp .sl:first-child{border-top:0}
   .qt .sp b{font-weight:700;color:#222}
   .qt tr{page-break-inside:avoid}
