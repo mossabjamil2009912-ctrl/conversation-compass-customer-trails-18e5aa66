@@ -741,6 +741,7 @@ const ruleSchema = z.object({
   match: z.enum(["all", "any"]),
   inv_kw: z.array(z.number()).max(50),
   bat_kwh: z.array(z.number()).max(50),
+  battery_keys: z.array(z.string().min(1).max(100)).max(50).optional(),
   battery_presence: z.enum(["any", "present", "absent"]).optional(),
   panel_keys: z.array(z.string().max(100)).max(20),
   panels_min: z.number().int().nonnegative().nullable(),

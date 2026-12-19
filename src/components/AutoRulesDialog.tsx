@@ -29,6 +29,7 @@ function Chip({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={on}
       className={`rounded-full border px-3 py-1 text-xs font-semibold ${on ? "border-primary bg-primary text-primary-foreground" : "bg-background"}`}
     >
       {children}
@@ -85,6 +86,7 @@ export function AutoRulesDialog({
   const inv = caps(items, "inverters"),
     bat = caps(items, "batteries");
   const panels = items.filter((i) => i.kind === "item" && i.category === "panels");
+  const batteries = items.filter((i) => i.kind === "item" && i.category === "batteries");
   const set = (i: number, p: Partial<AutoRule>) =>
     setRules(rules.map((r, j) => (j === i ? { ...r, ...p } : r)));
 
@@ -188,7 +190,7 @@ export function AutoRulesDialog({
                       </div>
                     </div>
                     <div>
-                      <p className="mb-1 text-xs text-muted-foreground">مع بطاريات بقدرة (كيلو)</p>
+                      <p className="mb-1 text-xs text-muted-foreground">مع بطاريات بسعة (كيلوواط ساعة)</p>
                       <div className="flex flex-wrap gap-1.5">
                         {bat.map((k) => (
                           <Chip
@@ -200,6 +202,24 @@ export function AutoRulesDialog({
                           </Chip>
                         ))}
                       </div>
+                    </div>
+                    <div>
+                      <p className="mb-1 text-xs text-muted-foreground">نوع / موديل البطارية</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        <Chip on={!r.battery_keys?.length} onClick={() => set(i, { battery_keys: [] })}>
+                          أي موديل
+                        </Chip>
+                        {batteries.map((b) => (
+                          <Chip key={b.key} on={r.battery_keys?.includes(b.key) ?? false}
+                            onClick={() => set(i, { battery_keys: toggleIn(r.battery_keys ?? [], b.key) })}>
+                            {b.name} — {b.key}
+                          </Chip>
+                        ))}
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        اختر موديلًا واحدًا أو أكثر؛ تُطبّق القاعدة فقط مع الموديلات المحددة حتى لو تساوت السعة.
+                        عند اختيار «أي موديل» يبقى شرط السعة كما هو.
+                      </p>
                     </div>
                     <div className="flex items-center gap-2 text-xs">
                       <span>وجود البطارية</span>
