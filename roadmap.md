@@ -52,5 +52,5 @@
 - [x] Show customer details and the top brand header only on page one; keep the red column header on all pages. Verified in browser and tests.
 
 # File zoom and paired first-page products
-- [ ] Enable centered PDF zoom down to 40% through buttons and pinch; verify in the viewer.
-- [ ] Fit panels and batteries together before paginating; preserve specifications and consistent readable type, verify the real A4 PDF.
+- [x] Enable centered PDF zoom down to 40%; real viewer checked at 426px and 1280px with minus, plus and two-finger pinch.
+- [x] Fit panels and batteries together before paginating using bounded spacing/type adjustments; all specifications remain on page one in the real three-page A4 PDF at 426px and 1280px. Twelve targeted regression tests passed.
