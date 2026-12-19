@@ -335,7 +335,7 @@ function Viewer({ id, onClose }: { id: string; onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 border-b border-border p-2">
-          {c?.download_url ? (
+          {c?.download_url && c.media_type !== "pdf" ? (
             <a
               href={c.download_url}
               className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
@@ -350,7 +350,7 @@ function Viewer({ id, onClose }: { id: string; onClose: () => void }) {
           >
             <Share2 className="h-4 w-4" />
           </button>
-          {c?.file_url && (
+          {c?.file_url && c.media_type !== "pdf" && (
             <a
               href={c.file_url}
               target="_blank"
@@ -377,7 +377,7 @@ function Viewer({ id, onClose }: { id: string; onClose: () => void }) {
           ) : c?.media_type === "video" && c.file_url ? (
             <video src={c.file_url} controls playsInline className="aspect-video w-full" />
           ) : localUrl ? (
-            <PdfView url={localUrl} />
+            <PdfView url={localUrl} filename={`${c?.title ?? "كتالوج"}.pdf`} />
           ) : !fileErr ? (
             <div className="flex h-full items-center justify-center">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />

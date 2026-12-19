@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
-import { RotateCw, ZoomIn, ZoomOut } from "lucide-react";
+import { Download, ExternalLink, Printer, RotateCw, ZoomIn, ZoomOut } from "lucide-react";
+import { downloadBlob } from "@/lib/file-share";
 import { usePinchZoom } from "@/lib/use-pinch-zoom";
 import { catalogPdfUrl } from "@/lib/catalog-source";
 
 // Renders every PDF page as a sharp image so phones show it inline.
 // Wide pages (like the SLD) turn sideways on portrait phones to fill the screen; zoom stays crisp.
-export function PdfView({ url, autoRotate = true }: { url: string; autoRotate?: boolean }) {
+export function PdfView({ url, autoRotate = true, filename = "document.pdf" }: { url: string; autoRotate?: boolean; filename?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [err, setErr] = useState("");
+  const [ready, setReady] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [actionError, setActionError] = useState("");
   const [rotate, setRotate] = useState<boolean | null>(autoRotate ? null : false);
   const { scroller, zoom, zoomAt } = usePinchZoom({ min: 1, max: 5, initial: 1 });
   // Zoom level the pages were last drawn for; redrawn sharp shortly after zooming stops.
@@ -21,6 +25,7 @@ export function PdfView({ url, autoRotate = true }: { url: string; autoRotate?: 
   useEffect(() => {
     let dead = false;
     setErr("");
+    setReady(false);
     (async () => {
       try {
         // Load the file once per url; rotating or re-rendering reuses it.
@@ -79,6 +84,7 @@ export function PdfView({ url, autoRotate = true }: { url: string; autoRotate?: 
         }
         // Swap in the sharp pages all at once so nothing flickers.
         if (!dead && !el.contains(out[0]!)) el.replaceChildren(...out);
+        if (!dead) setReady(true);
       } catch (e) {
         if (!dead) setErr((e as Error).message);
       }
@@ -89,13 +95,53 @@ export function PdfView({ url, autoRotate = true }: { url: string; autoRotate?: 
   }, [url, rotate, sharpZoom, autoRotate]);
   const btn =
     "flex h-9 w-9 items-center justify-center rounded-full bg-card text-foreground shadow border border-border";
+  const download = async () => {
+    setDownloading(true);
+    setActionError("");
+    try {
+      const response = await fetch(catalogPdfUrl(url));
+      if (!response.ok) throw new Error("تعذر تحميل الملف؛ حاول مجدداً");
+      downloadBlob(await response.blob(), filename);
+    } catch {
+      setActionError("تعذر تحميل الملف؛ حاول مجدداً");
+    } finally { setDownloading(false); }
+  };
+  const print = () => {
+    const pages = box.current?.querySelectorAll("canvas");
+    if (!pages?.length || !ready) return;
+    const frame = document.createElement("iframe");
+    frame.title = "طباعة المستند";
+    frame.style.cssText = "position:fixed;width:1px;height:1px;left:-10000px;border:0";
+    document.body.appendChild(frame);
+    const doc = frame.contentDocument;
+    const win = frame.contentWindow;
+    if (!doc || !win) { frame.remove(); return; }
+    doc.title = filename;
+    const style = doc.createElement("style");
+    style.textContent = "@page{size:auto;margin:0}body{margin:0}img{display:block;width:100%;height:auto;break-after:page}img:last-child{break-after:auto}";
+    doc.head.appendChild(style);
+    const images = Array.from(pages, (page) => {
+      const image = doc.createElement("img");
+      image.src = page.toDataURL("image/png");
+      doc.body.appendChild(image);
+      return image;
+    });
+    win.addEventListener("afterprint", () => frame.remove(), { once: true });
+    void Promise.all(images.map((image) => image.decode())).then(() => {
+      win.focus();
+      win.print();
+    }).catch(() => { frame.remove(); setActionError("تعذر تجهيز الطباعة؛ حاول مجدداً"); });
+  };
   return (
     <div
       ref={scroller}
       className="relative min-h-0 w-full flex-1 cursor-grab overflow-auto bg-muted p-2 select-none"
       style={{ touchAction: "pan-x pan-y" }}
     >
-      <div className="sticky top-0 z-10 flex justify-end gap-2 pb-2" dir="ltr">
+      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-xl bg-muted p-2" dir="rtl">
+        <button type="button" onClick={() => void download()} disabled={downloading} className="flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm disabled:opacity-50"><Download className="h-4 w-4" />{downloading ? "جارٍ التحميل…" : "تحميل"}</button>
+        <button type="button" onClick={print} disabled={!ready} className="flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm disabled:opacity-50"><Printer className="h-4 w-4" />طباعة</button>
+        <a href={catalogPdfUrl(url)} target="_blank" rel="noopener noreferrer" aria-label="فتح في نافذة جديدة" className={btn}><ExternalLink className="h-4 w-4" /></a>
         <button type="button" aria-label="تصغير" className={btn} onClick={() => zoomAt(zoom - 0.5)}>
           <ZoomOut className="h-4 w-4" />
         </button>
@@ -113,6 +159,7 @@ export function PdfView({ url, autoRotate = true }: { url: string; autoRotate?: 
           </button>
         )}
       </div>
+      {actionError && <p role="alert" className="p-2 text-sm text-destructive">{actionError}</p>}
       {err ? (
         <p className="p-4 text-center text-sm text-destructive">تعذر عرض التقرير: {err}</p>
       ) : null}
