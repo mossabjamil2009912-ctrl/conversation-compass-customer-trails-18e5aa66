@@ -42,4 +42,12 @@ describe("quote session transport", () => {
     await fetchWithQuoteSession("/rpc/logout");
     expect(getQuoteSessionToken()).toBe("");
   });
+  it("retains the verified session when cookies are omitted", async () => {
+    setQuoteSessionToken("test-seal");
+    const request = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response("ok"));
+    vi.stubGlobal("fetch", request);
+    await fetchWithQuoteSession("/rpc/quote", { credentials: "omit" });
+    expect(request.mock.calls[0]?.[1]?.credentials).toBe("omit");
+    expect(new Headers(request.mock.calls[0]?.[1]?.headers).get(QUOTE_SESSION_HEADER)).toBe("test-seal");
+  });
 });
