@@ -43,12 +43,16 @@ describe("buildSld display options", () => {
     const landscape = await PDFDocument.load(await buildSld("Test", SPEC, new Date("2026-01-01")));
     const lp = landscape.getPage(0);
     expect(lp.getWidth()).toBeGreaterThan(lp.getHeight());
+    expect(lp.getWidth()).toBeCloseTo(841.89, 2);
+    expect(lp.getHeight()).toBeCloseTo(595.28, 2);
 
     const portrait = await PDFDocument.load(
       await buildSld("Test", SPEC, new Date("2026-01-01"), {}, { orientation: "portrait" }),
     );
     const pp = portrait.getPage(0);
     expect(pp.getHeight()).toBeGreaterThan(pp.getWidth());
+    expect(pp.getWidth()).toBeCloseTo(595.28, 2);
+    expect(pp.getHeight()).toBeCloseTo(841.89, 2);
     expect(pp.getWidth()).toBe(lp.getHeight());
     expect(pp.getHeight()).toBe(lp.getWidth());
   });

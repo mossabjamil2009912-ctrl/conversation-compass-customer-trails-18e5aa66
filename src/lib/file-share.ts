@@ -40,5 +40,6 @@ export async function mergePdfs(parts: Uint8Array[]): Promise<Uint8Array> {
     const pages = await out.copyPages(src, src.getPageIndices());
     for (const pg of pages) out.addPage(pg);
   }
-  return out.save();
+  const { normalizeA4Pdf } = await import("@/lib/a4-pdf");
+  return normalizeA4Pdf(await out.save());
 }

@@ -4,6 +4,7 @@ import { PdfView } from "@/components/PdfView";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const fake = vi.hoisted(() => ({ download: vi.fn(), share: vi.fn().mockResolvedValue("shared") }));
 vi.mock("@/lib/file-share", () => ({ downloadBlob: fake.download, shareBlob: fake.share }));
+vi.mock("@/lib/a4-pdf", () => ({ a4PdfBlob: async (blob: Blob) => blob }));
 vi.mock("@tanstack/react-start", async (original) => ({ ...await original<typeof import("@tanstack/react-start")>(), useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/use-pinch-zoom", () => ({ usePinchZoom: () => ({ scroller: { current: null }, zoom: 1, zoomAt: vi.fn() }) }));
 vi.mock("pdfjs-dist", () => ({ GlobalWorkerOptions: {}, getDocument: () => ({ promise: Promise.resolve({ numPages: 2, getPage: async () => ({ getViewport: () => ({ width: 600, height: 800 }), render: () => ({ promise: Promise.resolve() }) }) }) }) }));
@@ -47,6 +48,8 @@ it("prints only all document pages, not the chat or surrounding app", async () =
   const frame = document.querySelector("iframe")!;
   expect(frame.contentDocument!.body.children).toHaveLength(2);
   expect(frame.contentDocument!.querySelectorAll("img")).toHaveLength(2);
+  expect(frame.contentDocument!.head.textContent).toContain("@page{size:A4 portrait;");
+  expect(frame.contentDocument!.querySelectorAll(".pdf-print-page")).toHaveLength(2);
 });
 it("shares the PDF file itself using its Arabic filename", async () => {
   await act(async () => { mount(); });

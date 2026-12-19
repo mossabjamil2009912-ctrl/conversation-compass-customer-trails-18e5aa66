@@ -16,6 +16,12 @@ export async function normalizeA4Pdf(bytes: Uint8Array): Promise<Uint8Array> {
   const title = source.getTitle();
   if (title) out.setTitle(title);
   for (const original of source.getPages()) {
+    const size = original.getSize();
+    if (Math.abs(Math.min(size.width, size.height) - A4_WIDTH) < 1 && Math.abs(Math.max(size.width, size.height) - A4_HEIGHT) < 1) {
+      const [copy] = await out.copyPages(source, [source.getPages().indexOf(original)]);
+      out.addPage(copy!);
+      continue;
+    }
     const crop = original.getCropBox();
     const rotation = ((original.getRotation().angle % 360) + 360) % 360;
     const sideways = rotation === 90 || rotation === 270;

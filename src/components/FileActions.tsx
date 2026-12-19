@@ -37,7 +37,7 @@ export function FileActions({
     }
     return () => { dead = true; };
   }, [blob, name]);
-  const readyBlob = prepared?.source === blob ? prepared.blob : null;
+  const readyBlob = prepared && prepared.source === blob ? prepared.blob : null;
   const ready = !!readyBlob;
   const cls =
     "flex flex-1 items-center justify-center gap-1 rounded-md py-2.5 text-sm font-bold disabled:opacity-50";
