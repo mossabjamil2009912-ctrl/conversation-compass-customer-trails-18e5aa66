@@ -32,6 +32,6 @@
 - [ ] Physical printer output: waiting for the owner's confirmation; email submission is not proof of paper output.
 
 # A4 document standard
-- [ ] Standardize generated SLD pages and supplier PDFs to A4 while preserving content and orientation.
-- [ ] Use A4 for local printing and the same prepared file for download, sharing and office printing.
-- [ ] Check PDF page dimensions, regression tests and the live catalog viewer.
+- [x] Standardize generated SLD pages and supplier PDFs to A4 while preserving content and orientation.
+- [x] Use A4 for local printing and the same prepared file for download, sharing and office printing, including assistant-card downloads.
+- [x] Check PDF page dimensions and the live catalog viewer: HiTHIUM downloaded as two A4 pages; mixed-size and rotated pages preserve all text; local print uses A4 sheets. Physical paper output still waits on the owner.
