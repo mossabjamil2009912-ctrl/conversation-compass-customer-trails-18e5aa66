@@ -50,3 +50,7 @@
 - [x] Slightly reduce quote text, widen unit/count columns and prevent overlap; preserve A4 and red headers on every page.
 - [x] Browser: both user and customer paths open and download PDFs with cookies omitted; screen/print layout checks pass. Full suite passed (166 files / 1,073 tests); follow-up layout regression passed.
 - [x] Show customer details and the top brand header only on page one; keep the red column header on all pages. Verified in browser and tests.
+
+# File zoom and paired first-page products
+- [ ] Enable centered PDF zoom down to 40% through buttons and pinch; verify in the viewer.
+- [ ] Fit panels and batteries together before paginating; preserve specifications and consistent readable type, verify the real A4 PDF.
