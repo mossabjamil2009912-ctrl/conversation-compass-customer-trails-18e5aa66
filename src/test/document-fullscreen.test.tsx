@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { HtmlZoomView } from "@/components/HtmlZoomView";
 
-afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); Reflect.deleteProperty(document, "fullscreenElement"); });
 
 it("returns the HTML document from fallback fullscreen using the same frame", () => {
   const view = render(<HtmlZoomView title="تقرير" html="<p>تقرير</p>" />);
@@ -18,7 +18,7 @@ it("tracks native fullscreen exit and keeps a usable fallback if the browser ref
   const view = render(<HtmlZoomView title="تقرير" html="<p>تقرير</p>" />);
   const root = view.container.firstElementChild!;
   let current: Element | null = null;
-  vi.spyOn(document, "fullscreenElement", "get").mockImplementation(() => current);
+  Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => current });
   const request = vi.fn(async () => {
     current = root;
     document.dispatchEvent(new Event("fullscreenchange"));
