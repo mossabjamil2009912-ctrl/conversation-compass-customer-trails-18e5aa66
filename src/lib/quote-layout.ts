@@ -13,11 +13,15 @@ export function paginateQuoteSheets(root: HTMLElement) {
   const header = root.querySelector(".hdr");
   const info = root.querySelector(".info");
   root.replaceChildren();
+  let sheetCount = 0;
   const makeSheet = () => {
     const sheet = doc.createElement("section");
     sheet.className = "quote-sheet";
-    if (header) sheet.append(header.cloneNode(true));
-    if (info) sheet.append(info.cloneNode(true));
+    if (sheetCount === 0) {
+      if (header) sheet.append(header.cloneNode(true));
+      if (info) sheet.append(info.cloneNode(true));
+    }
+    sheetCount++;
     const items = table.cloneNode(false) as HTMLTableElement;
     const cols = table.querySelector("colgroup");
     const head = table.querySelector("thead");
