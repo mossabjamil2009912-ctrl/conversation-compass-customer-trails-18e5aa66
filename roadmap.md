@@ -27,5 +27,6 @@
 - [x] Verify the existing n8n connection and discover current credentials; no SMTP account is configured.
 - [x] Create the inactive workflow CW4eDYOcEodEWdLL in n8n with authenticated PDF input and a fixed Epson recipient; four safety tests pass.
 - [ ] Connect Sufiyangamilali77@gmail.com: waiting for the Gmail SMTP credential entered securely in n8n.
-- [ ] Activate the workflow and wire the app's quote/catalog print controls: waiting for working SMTP delivery.
-- [ ] Verify email delivery and physical printer output: waiting for mailbox setup and the owner's printer confirmation.
+- [x] Activate the workflow; SMTP accepted the test email.
+- [ ] Wire unified Download, Print and Share controls and protected office-print submission across file viewers.
+- [ ] Physical printer output: waiting for the owner's confirmation; email submission is not proof of paper output.
