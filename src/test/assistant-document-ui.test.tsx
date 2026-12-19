@@ -1,5 +1,5 @@
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CatalogAssistant } from "@/components/catalogs/CatalogAssistant";
 const fake = vi.hoisted(() => ({ prepare: vi.fn(), download: vi.fn(), talk: vi.fn() }));
@@ -47,6 +47,22 @@ it("customer studies show the confirmation link without exposing a downloadable 
   expect(new URL(link.getAttribute("href")!).searchParams.get("text")).toContain("ACTES-Q-123");
   expect(fake.download).not.toHaveBeenCalled();
   expect(screen.queryByRole("button", { name: "فتح" })).toBeNull();
+});
+it("loads a clicked document in its own card without a new user message", async () => {
+  let finish!: (value: { ready: boolean; code: string }) => void;
+  fake.prepare.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+  const view = mount(true); await quote();
+  const messagesBefore = view.container.querySelectorAll(".bg-primary.text-primary-foreground").length;
+  const slot = screen.getByTestId("assistant-document-quote");
+  fireEvent.click(within(slot).getByRole("button", { name: "عرض السعر" }));
+  expect(within(slot).getByRole("status")).toHaveTextContent("جارٍ تجهيز عرض السعر");
+  expect(within(slot).getByRole("button")).toBeDisabled();
+  expect(view.container.querySelectorAll(".animate-spin")).toHaveLength(1);
+  expect(view.container.querySelectorAll(".bg-primary.text-primary-foreground")).toHaveLength(messagesBefore);
+  await act(async () => { finish({ ready: true, code: "DOC-0123456789ABCDEF0123" }); });
+  await within(slot).findByRole("button", { name: "فتح" });
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(view.container.querySelectorAll(".bg-primary.text-primary-foreground")).toHaveLength(messagesBefore);
 });
 it("outside the customer path studies open as files instead of WhatsApp links", async () => {
   mount(false); await quote();
