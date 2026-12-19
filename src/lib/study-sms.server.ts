@@ -1,5 +1,6 @@
 import { isReadyPdf, studySmsBody, type StudyKind } from "@/lib/study-sms";
 import { buildStudyLink } from "@/lib/study-link.server";
+import { publicAppOrigin } from "./app-origin.server";
 
 const QC_API = "https://aalcgjgocszngpcqzjih.supabase.co/functions/v1/public-api";
 const BUCKET = "study-files";
@@ -28,7 +29,7 @@ export async function deliverStudySms(sb: Sb, code: string): Promise<boolean> {
     },
     body: JSON.stringify({
       to: row.phone,
-      body: studySmsBody(buildStudyLink(code), row.kind as StudyKind),
+      body: studySmsBody(buildStudyLink(code, publicAppOrigin()), row.kind as StudyKind),
       channel: "sms",
     }),
   });

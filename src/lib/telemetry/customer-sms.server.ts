@@ -2,6 +2,7 @@ import { criticalSmsKind, weeklyMeasurements, weeklySmsBody, weekWindow } from "
 import { ALERT_LABELS, isLoadSupplied, type AlertKind } from "./alerts";
 import { normalizeYemeniPhone } from "../study-sms";
 import { randomBytes } from "node:crypto";
+import { publicAppOrigin } from "../app-origin.server";
 
 type System = {
   id: string;
@@ -140,6 +141,7 @@ export async function deliverStationSms() {
 }
 
 export async function prepareWeeklyReports(now = new Date()) {
+  const origin = publicAppOrigin();
   const { supabaseAdmin: db } = await import("../db.server");
   const { start, end } = weekWindow(now);
   const { data: systems, error } = await db
@@ -202,7 +204,7 @@ export async function prepareWeeklyReports(now = new Date()) {
         event_key: `weekly:${s.id}:${end}`,
         phone,
         kind: "weekly",
-        body: weeklySmsBody(code),
+        body: weeklySmsBody(code, origin),
         next_attempt_at: new Date().toISOString(),
       },
       { onConflict: "event_key", ignoreDuplicates: true },
