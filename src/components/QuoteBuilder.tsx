@@ -431,7 +431,7 @@ export function QuoteBuilder({
   const [engineKey, setEngineKey] = useState(0);
   const [sharePhone, setSharePhone] = useState("");
   const [smsPhone, setSmsPhone] = useState<string | null>(presetPhone);
-  const { data: rows = [] } = useQuery(
+  const { data: rows = [], isPending: catalogPending, error: catalogError, refetch: refetchCatalog } = useQuery(
     offlineQuery({
       queryKey: userMode ? ["user-quote", "catalog"] : ["catalog"],
       queryFn: () => listC({ data: { pw } }),
@@ -523,14 +523,14 @@ export function QuoteBuilder({
   const [nightNeed, setNightNeed] = useState<number | null>(null); // customer night kWh — cabinets/Pylontech compare to this
   const getKwh = useServerFn(getKwhPrice);
   const saveKwh = useServerFn(setKwhPrice);
-  const { data: kwhData, refetch: refetchKwh } = useQuery(
+  const { data: kwhData, isPending: pricePending, error: priceError, refetch: refetchKwh } = useQuery(
     offlineQuery({
       queryKey: userMode ? ["user-quote", "kwh_price"] : ["kwh_price"],
       queryFn: () => getKwh({ data: { pw } }),
     }),
   );
   const getF = useServerFn(getFormulas);
-  const { data: fData } = useQuery(
+  const { data: fData, isPending: formulasPending, error: formulasError, refetch: refetchFormulas } = useQuery(
     offlineQuery({
       queryKey: userMode ? ["user-quote", "formulas"] : ["formulas"],
       queryFn: () => getF({ data: { pw } }),
@@ -1419,6 +1419,18 @@ export function QuoteBuilder({
     setExtrasDone(true);
     setShownOnce(true);
   }, []);
+
+  if (userMode && (catalogPending || pricePending || formulasPending || catalogError || priceError || formulasError)) {
+    const failed = catalogError || priceError || formulasError;
+    return <div dir="rtl" className="mx-auto max-w-md space-y-3 p-6 text-center">
+      <p role={failed ? "alert" : "status"}>{failed
+        ? "تعذر تحميل الأصناف أو إعدادات الحساب. تحقق من الاتصال وأعد المحاولة؛ إذا استمر رفض الدخول، أعد تسجيل الدخول."
+        : "جارٍ تحميل الأصناف وإعدادات عرض السعر…"}</p>
+      {failed && <Button type="button" variant="outline" onClick={() => {
+        void refetchCatalog(); void refetchKwh(); void refetchFormulas();
+      }}>إعادة المحاولة</Button>}
+    </div>;
+  }
 
   return (
     <div
