@@ -4,22 +4,22 @@ import { PdfView } from "@/components/PdfView";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const fake = vi.hoisted(() => ({ download: vi.fn(), share: vi.fn().mockResolvedValue("shared") }));
 vi.mock("@/lib/file-share", () => ({ downloadBlob: fake.download, shareBlob: fake.share }));
+vi.mock("@tanstack/react-start", async (original) => ({ ...await original<typeof import("@tanstack/react-start")>(), useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/use-pinch-zoom", () => ({ usePinchZoom: () => ({ scroller: { current: null }, zoom: 1, zoomAt: vi.fn() }) }));
 vi.mock("pdfjs-dist", () => ({ GlobalWorkerOptions: {}, getDocument: () => ({ promise: Promise.resolve({ numPages: 2, getPage: async () => ({ getViewport: () => ({ width: 600, height: 800 }), render: () => ({ promise: Promise.resolve() }) }) }) }) }));
 vi.mock("pdfjs-dist/build/pdf.worker.min.mjs?url", () => ({ default: "/worker.js" }));
-afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); fake.download.mockClear(); document.querySelectorAll('iframe').forEach((f) => f.remove()); });
-function mount() {
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); fake.download.mockClear(); fake.share.mockClear(); document.querySelectorAll('iframe').forEach((f) => f.remove()); });
+function mount(blob = new Blob(["pdf"], { type: "application/pdf" })) {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({} as CanvasRenderingContext2D);
   vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue("data:image/png;base64,AA==");
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, blob: async () => new Blob(["pdf"], { type: "application/pdf" }) }));
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, blob: async () => blob }));
   return render(<QueryClientProvider client={new QueryClient()}><PdfView url="/quote.pdf" autoRotate={false} filename="عرض السعر.pdf" /></QueryClientProvider>);
 }
 it("downloads the real PDF bytes with the document filename", async () => {
   const blob = new Blob(["pdf"], { type: "application/pdf" });
-  await act(async () => { mount(); });
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, blob: async () => blob }));
+  await act(async () => { mount(blob); });
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "تحميل" })); });
-  await vi.waitFor(() => expect(fake.download).toHaveBeenCalledWith(expect.any(Blob), "عرض السعر.pdf"));
+  await vi.waitFor(() => expect(fake.download).toHaveBeenCalledWith(blob, "عرض السعر.pdf"));
 });
 it("prints only all document pages, not the chat or surrounding app", async () => {
   const print = vi.fn();
