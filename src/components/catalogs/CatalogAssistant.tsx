@@ -469,7 +469,7 @@ export function CatalogAssistant({
   return (
     <div
       dir="rtl"
-      className={`fixed inset-x-[40px] bottom-3 z-50 flex h-[min(calc(78vh+76px),calc(100dvh-24px))] flex-col overflow-hidden rounded-2xl border-[3px] border-[#d71920] [border-block-end-color:#1d4ed8] [border-inline-start-color:#1d4ed8] bg-background text-foreground shadow-2xl sm:inset-x-auto ${side === "right" ? "sm:right-5" : "sm:left-5"} sm:w-[324px]`}
+      className={`fixed z-50 flex flex-col overflow-hidden rounded-2xl border-[3px] border-[#d71920] [border-block-end-color:#1d4ed8] [border-inline-start-color:#1d4ed8] bg-background text-foreground shadow-2xl ${viewing ? "inset-2 sm:inset-x-6 sm:inset-y-6 sm:mx-auto sm:max-w-6xl" : `inset-x-[40px] bottom-3 h-[min(calc(78vh+76px),calc(100dvh-24px))] sm:inset-x-auto ${side === "right" ? "sm:right-5" : "sm:left-5"} sm:w-[324px]`}`}
     >
       <div className="flex shrink-0 items-center justify-between gap-2 bg-ink px-3 py-2 text-ink-foreground">
         <div className="flex min-w-0 flex-1 items-center gap-2 font-semibold">
@@ -521,7 +521,7 @@ export function CatalogAssistant({
           ) : viewing.media_type === "video" ? (
             <video src={viewing.url} controls playsInline className="aspect-video w-full" />
           ) : (
-            <PdfView url={viewing.url} autoRotate={false} />
+            <PdfView url={viewing.url} autoRotate={false} filename={`${viewing.title}.pdf`} />
           )}
         </div>
       )}

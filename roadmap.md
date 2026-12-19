@@ -18,3 +18,7 @@
 - [x] Send technical compatibility questions to the assistant with both product contexts; live answer avoids a catalog-search failure and does not claim unverified compatibility.
 - [x] Remove return-to-start from the assistant without changing other screens.
 - [x] Run regression tests and browser checks: full suite passed (158 files / 1,038 tests), latest follow-up regressions passed; desktop and 426px phone checks covered live HiTHIUM rendering, UF5000 continuity and a technical compatibility reply.
+
+# Document window
+- [x] Spacious quote and catalog viewing with download and print, without a primary WhatsApp action.
+- [x] Real quote PDF checked on desktop; HiTHIUM checked on desktop and phone, downloads received and document-only print invoked. PDF action and assistant regression tests passed. Physical printer output remains unverified.

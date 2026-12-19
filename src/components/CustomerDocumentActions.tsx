@@ -40,8 +40,8 @@ export function CustomerDocumentActions({ pw,hasSpec,ensureQuote,name,daily,load
   useBackLayer(open!==null,close);
   return <>
     {DOCUMENT_KINDS.filter((kind)=>hasSpec || ["quote","catalogs"].includes(kind)).map((kind)=><button key={kind} type="button" className="rounded-xl border px-3 py-3 text-sm font-bold" onClick={()=>{request.reset();setOpen(kind);if(["quote","catalogs"].includes(kind) || customerName.trim().length >= 2) request.mutate(kind);}}>{DOCUMENT_LABELS[kind]}</button>)}
-    {open && <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4"><section role="dialog" aria-label={DOCUMENT_LABELS[open]} dir="rtl" className={`flex w-full max-h-[90dvh] flex-col gap-4 overflow-y-auto rounded-xl bg-card p-5 text-center shadow-xl ${request.data && ["quote","catalogs"].includes(open) ? "max-w-4xl" : "max-w-md"}`}>
-      <h2 className="text-base font-bold">{DOCUMENT_LABELS[open]}</h2>
+    {open && <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-2 sm:p-6"><section role="dialog" aria-modal="true" aria-label={DOCUMENT_LABELS[open]} dir="rtl" className={`flex w-full flex-col overflow-hidden rounded-xl bg-card text-center shadow-xl ${["quote","catalogs"].includes(open) ? "h-[95dvh] max-w-6xl" : "max-h-[90dvh] max-w-md gap-4 p-5"}`}>
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border p-3"><h2 className="text-base font-bold">{DOCUMENT_LABELS[open]}</h2><button type="button" onClick={close} disabled={request.isPending} className="rounded-lg border px-3 py-2 text-sm disabled:opacity-50">إغلاق</button></div>
       {!request.isPending && !request.data && !request.error && <form className="flex flex-col gap-3" onSubmit={(e)=>{e.preventDefault();if(customerName.trim().length >= 2) request.mutate(open);}}>
         <label className="text-sm">اسم العميل<input aria-label="اسم العميل" autoFocus required minLength={2} maxLength={120} value={customerName} onChange={(e)=>setCustomerName(e.target.value)} className="mt-2 h-12 w-full rounded-xl border bg-background px-3 text-center" /></label>
         <button type="submit" className="rounded-xl bg-primary px-3 py-3 text-sm font-bold text-primary-foreground">تجهيز الملف</button>
@@ -49,15 +49,14 @@ export function CustomerDocumentActions({ pw,hasSpec,ensureQuote,name,daily,load
       {request.isPending && <p role="status">جارٍ تجهيز الملف من عرض السعر الخاص بك…</p>}
       {request.error && <p role="alert" className="text-sm text-destructive">{request.error instanceof Error?request.error.message:"تعذر تجهيز الملف؛ حاول مجدداً"}</p>}
       {request.data && <>
-        {["quote","catalogs"].includes(open) ? <div className="h-[60dvh] min-h-0 overflow-auto"><PdfView url={request.data.url} autoRotate={false} /></div> : <>
+        {["quote","catalogs"].includes(open) ? <div className="flex min-h-0 flex-1 flex-col"><PdfView url={request.data.url} autoRotate={false} filename={documentFilename(open)} /></div> : <>
           <p className="text-sm leading-7">الملف جاهز. أكّد الطلب من رقمك على واتساب ليصلك خلال دقائق.</p>
           <p className="text-sm leading-7">رسالة التأكيد: {documentConfirmation(open)}</p>
         </>}
-        <a href={request.data.link} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-xl bg-primary px-3 py-3 text-sm font-bold text-primary-foreground">{["quote","catalogs"].includes(open) ? "إرسال الملف على واتساب الآن" : "تأكيد الطلب على واتساب"}</a>
+        {!["quote","catalogs"].includes(open) && <><a href={request.data.link} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-xl bg-primary px-3 py-3 text-sm font-bold text-primary-foreground">تأكيد الطلب على واتساب</a>
         <a href={request.data.url} onClick={(e)=>{e.preventDefault();downloadBlob(request.data!.blob,documentFilename(open));}} className="shrink-0 rounded-xl border px-3 py-3 text-sm font-bold">تحميل PDF الآن</a>
-        {request.data.status!=="prepared" && <p className="text-xs text-muted-foreground">طلب هذا الملف مسجل بالفعل؛ لن يكرر البوت إرساله.</p>}
+        {request.data.status!=="prepared" && <p className="text-xs text-muted-foreground">طلب هذا الملف مسجل بالفعل؛ لن يكرر البوت إرساله.</p>}</>}
       </>}
-      <button type="button" onClick={close} disabled={request.isPending} className="shrink-0 rounded-xl border px-3 py-2 text-sm font-bold disabled:opacity-50">إغلاق</button>
     </section></div>}
   </>;
 }
