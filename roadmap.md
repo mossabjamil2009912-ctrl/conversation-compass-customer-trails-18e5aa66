@@ -56,4 +56,5 @@
 - [x] Fit panels and batteries together before paginating using bounded spacing/type adjustments; all specifications remain on page one in the real three-page A4 PDF at 426px and 1280px. Twelve targeted regression tests passed.
 
 # Battery model rules
-- [ ] Add model selection, preserve capacity-only rules, and verify application and WhatsApp matching.
+- [x] Add model selection and preserve capacity-only rules; save/reset UI tests and application/bundled WhatsApp matching pass. Full suite: 168 files / 1,096 tests.
+- [ ] Live WhatsApp legacy rules: bundled workflow updated; active external workflow still needs an approved update/publication before relying on model conditions there.
