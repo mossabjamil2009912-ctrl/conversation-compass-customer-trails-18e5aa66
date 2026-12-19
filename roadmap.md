@@ -24,9 +24,9 @@
 - [x] Real quote PDF checked on desktop; HiTHIUM checked on desktop and phone, downloads received and document-only print invoked. PDF action and assistant regression tests passed. Physical printer output remains unverified.
 
 # Office printing via n8n
-- [x] Verify the existing n8n connection and discover current credentials; no SMTP account is configured.
-- [x] Create the inactive workflow CW4eDYOcEodEWdLL in n8n with authenticated PDF input and a fixed Epson recipient; four safety tests pass.
-- [ ] Connect Sufiyangamilali77@gmail.com: waiting for the Gmail SMTP credential entered securely in n8n.
+- [x] Reconnect n8n after the workspace move; verify the office workflow remains active.
+- [x] Configure the workflow with authenticated PDF input and the fixed Epson recipient.
+- [x] Connect the user's actes.tech mailbox through the encrypted Hostinger SMTP credential.
 - [x] Activate the workflow; SMTP accepted the test email.
-- [ ] Wire unified Download, Print and Share controls and protected office-print submission across file viewers.
+- [x] Wire unified Download, Print and Share across quote, catalog and report viewers; HiTHIUM browser checks cover download, sharing, local print and unsigned office-print rejection. Submission safety tests pass.
 - [ ] Physical printer output: waiting for the owner's confirmation; email submission is not proof of paper output.
