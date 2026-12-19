@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, render as baseRender, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactElement } from "react";
 import { StationReport } from "@/components/monitoring/station/StationReport";
 import type { StationOverview } from "@/lib/telemetry/solis.server";
+function render(element: ReactElement) {
+  return baseRender(<QueryClientProvider client={new QueryClient()}>{element}</QueryClientProvider>);
+}
 const capture = vi.hoisted(() => ({ html: "", pdf: vi.fn(async () => new Uint8Array([1])) }));
 vi.mock("@/components/HtmlZoomView", () => ({
   HtmlZoomView: ({ html }: { html: string }) => {

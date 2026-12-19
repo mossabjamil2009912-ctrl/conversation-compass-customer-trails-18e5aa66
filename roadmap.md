@@ -37,7 +37,7 @@
 - [x] Check PDF page dimensions and the live catalog viewer: HiTHIUM downloaded as two A4 pages; mixed-size and rotated pages preserve all text; local print uses A4 sheets. Physical paper output still waits on the owner.
 
 # Quote layout and one-click printing
-- [ ] Larger consistent quote text, panels and batteries on the full first A4 page, balanced later pages.
-- [ ] Print directly from the toolbar with pending/error feedback and no choices dialog; keep access checks.
-- [ ] Verify quote layout and one-click printing in tests and the browser.
+- [x] Larger consistent quote text, panels and batteries on the full first A4 page, balanced later pages; 40 preset layouts checked without missing specifications or overflow.
+- [x] Print directly from the toolbar with pending/error feedback and no choices dialog; keep access checks. Reconnect n8n after the workspace move; office workflow remains active.
+- [x] Verify quote layout and one-click printing in tests and the browser; actual two-page PDF uses A4 dimensions. Physical delivery time remains outside the app's control.
 - [ ] Remove Epson cover sheet: waiting for owner to disable both sender information and email body in Epson Connect.
