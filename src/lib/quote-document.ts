@@ -51,7 +51,7 @@ export function quoteBody(
   .qt *{box-sizing:border-box;letter-spacing:0}
   .qt .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
   .qt bdi{unicode-bidi:isolate}
-  .qt .hdr{width:100%;display:block}
+  .qt .hdr{width:100%;height:auto;aspect-ratio:1800/342;display:block;object-fit:contain}
   .qt .info{width:100%;border-collapse:collapse;margin:8px 0 8px;font-size:14px}
   .qt .info td{border:0;padding:2px 4px;vertical-align:middle}
   .qt .info .l{color:#666;width:90px;white-space:nowrap}
@@ -66,8 +66,8 @@ export function quoteBody(
   .qt td.c{text-align:center;font-weight:700}
   .qt td.m{text-align:center;font-weight:700;white-space:normal}
   .qt td.m .ltr{max-width:100%;overflow-wrap:anywhere}
-  .qt .t{font-weight:800;font-size:15px;line-height:1.6;margin-bottom:5px;text-align:right}
-  .qt .sp{font-size:11.5px;line-height:1.6;text-align:right}
+  .qt .t{font-weight:800;font-size:15px;line-height:1.6;margin-bottom:5px;text-align:right;white-space:normal;word-break:normal;overflow-wrap:normal}
+  .qt .sp{font-size:11.5px;line-height:1.6;text-align:right;white-space:normal;word-break:normal;overflow-wrap:break-word}
   .qt .sp .sl{padding:1px 0;border-top:1px dotted #e0e0e0;unicode-bidi:plaintext}
   .qt .sp .sl:first-child{border-top:0}
   .qt .sp b{font-weight:700;color:#222}
@@ -81,7 +81,7 @@ export function quoteBody(
   .qt .ft td{padding:6px 4px 0;vertical-align:middle}
   .qt .ft img{height:46px;display:block}`;
   const info = (l: string, v: string) => `<td class="l">${l}</td><td class="val">${v}</td>`;
-  const html = `<div class="qt" data-quote-layout="true"><img class="hdr" src="${o}${headerAsset.url}">
+  const html = `<div class="qt" data-quote-layout="true"><img class="hdr" width="1800" height="342" src="${o}${headerAsset.url}">
   <table class="info"><tbody>
   <tr>${info("الأخوة:", esc(cust.name || "..........."))}<td class="gap"></td>${info("رقم العرض:", ltr(no))}</tr>
   <tr>${info("الموقع:", esc(cust.city || "—"))}<td class="gap"></td>${info("التاريخ:", ltr(date))}</tr>

@@ -18,8 +18,8 @@ export function paginateQuoteSheets(root: HTMLElement) {
     const sheet = doc.createElement("section");
     sheet.className = "quote-sheet";
     if (sheetCount === 0) {
-      if (header) sheet.append(header.cloneNode(true));
-      if (info) sheet.append(info.cloneNode(true));
+      if (header) sheet.append(header);
+      if (info) sheet.append(info);
     }
     sheetCount++;
     const items = table.cloneNode(false) as HTMLTableElement;

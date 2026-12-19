@@ -48,6 +48,16 @@ it("keeps the brand header and customer details only on the first sheet", () => 
   expect(sheets[1]!.querySelector(".info")).toBeNull();
   expect(sheets[1]!.firstElementChild?.className).toBe("items");
 });
+it("preserves the loaded header element rather than cloning an undecoded image", () => {
+  const { html } = quoteBody("Q-TEST", { name: "عميل", phone: "", city: "صنعاء" }, lines, "", "http://localhost:8080");
+  document.body.innerHTML = html;
+  const root = document.querySelector<HTMLElement>(".qt")!;
+  const header = root.querySelector(".hdr");
+  paginateQuoteSheets(root);
+  expect(root.querySelector(".quote-sheet .hdr")).toBe(header);
+  expect(header?.getAttribute("width")).toBe("1800");
+  expect(header?.getAttribute("height")).toBe("342");
+});
 it("does not invent panels or batteries for quotes that contain neither", () => {
   const root = mount([lines[1]!]);
   expect(root.querySelectorAll(".quote-sheet")).toHaveLength(1);

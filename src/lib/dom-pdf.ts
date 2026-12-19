@@ -262,7 +262,11 @@ function textItems(node: Text, fonts: Fonts, out: Item[]) {
           else runs.push({ f, t: ch });
         }
         if (AR.test(t)) runs.reverse(); // visual order for an RTL word
-        const size = sizePx * tf.s;
+        // PDF font shaping can be wider than the browser's variable Cairo font.
+        // Keep each shaped word inside its measured box, preserving the spaces between words.
+        const requestedSize = sizePx * tf.s;
+        const measuredWidth = runs.reduce((sum, run) => sum + run.f.pdf.widthOfTextAtSize(run.t, requestedSize), 0);
+        const size = measuredWidth > 0 ? requestedSize * Math.min(1, w * tf.s / measuredWidth) : requestedSize;
         const widths = runs.map((r0) => r0.f.pdf.widthOfTextAtSize(r0.t, size));
         const total = widths.reduce((x, y) => x + y, 0);
         let x = tf.x(left) + (w * tf.s - total) / 2;
@@ -608,7 +612,20 @@ async function openFrame(width: number, height: number, html: string) {
     ),
   );
   const quote = d.querySelector<HTMLElement>('[data-quote-layout="true"]');
-  if (quote) paginateQuoteSheets(quote);
+  if (quote) {
+    paginateQuoteSheets(quote);
+    // The first-page image must be decoded after pagination, not silently omitted.
+    const header = quote.querySelector<HTMLImageElement>(".hdr");
+    if (header) {
+      try {
+        await header.decode();
+        if (!header.naturalWidth || !header.getBoundingClientRect().height) throw new Error("empty header");
+      } catch {
+        frame.remove();
+        throw new Error("تعذر تحميل ترويسة عرض السعر؛ أعد فتح الملف");
+      }
+    }
+  }
   return { frame, d };
 }
 
