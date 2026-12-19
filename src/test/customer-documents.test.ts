@@ -55,6 +55,13 @@ describe("customer/bot document delivery",()=>{
   const result=await renderCustomerDocument("sld",snapshot,"https://example.test");const {PDFDocument}=await import("pdf-lib");
   expect(result.bytes).toBeInstanceOf(Uint8Array);expect((await PDFDocument.load(result.bytes!)).getPageCount()).toBe(1);
  });
+ it("renders customer quotes without internal server URLs for artwork or fonts",async()=>{
+  const snapshot=documentSnapshotSchema.parse({lines:[line("PV_SUNTECH_720","ألواح سنتك 720 وات")],name:"عميل اختبار",daily:100});
+  const result=await renderCustomerDocument("quote",snapshot,"http://localhost:8080");
+  expect(result.html).not.toContain("http://localhost:8080");
+  expect(result.html).toContain('src="data:image/jpeg;base64,');
+  expect(result.html).toContain("src:url('/media/cairo-ar.woff2')");
+ });
 });
 describe("product catalogs of the exact quote",()=>{
  const lines=[line("PV_SUNTECH_720","ألواح سنتك 720 وات"),line("INV_DEYE_20K_3P","إنفرتر دايا 20 كيلو 3 فاز"),line("BAT_FIDUS_16K","بطارية بايلونتك 16 كيلو")];
