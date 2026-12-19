@@ -4,6 +4,7 @@ import { ExternalLink, RotateCw, ZoomIn, ZoomOut } from "lucide-react";
 import { FileActions } from "@/components/FileActions";
 import { usePinchZoom } from "@/lib/use-pinch-zoom";
 import { catalogPdfUrl } from "@/lib/catalog-source";
+import { a4PdfBlob } from "@/lib/a4-pdf";
 
 // Renders every PDF page as a sharp image so phones show it inline.
 // Wide pages (like the SLD) turn sideways on portrait phones to fill the screen; zoom stays crisp.
@@ -18,8 +19,8 @@ export function PdfView({ url, autoRotate = true, filename = "document.pdf", pw 
     setActionError("");
     void fetch(catalogPdfUrl(url), { signal: controller.signal }).then(async (response) => {
       if (!response.ok) throw new Error("تعذر تحميل الملف");
-      const blob = await response.blob();
-      if (!controller.signal.aborted) setFile({ url, blob: blob.type === "application/pdf" ? blob : new Blob([blob], { type: "application/pdf" }) });
+      const blob = await a4PdfBlob(await response.blob());
+      if (!controller.signal.aborted) setFile({ url, blob });
     }).catch(() => { if (!controller.signal.aborted) setActionError("تعذر تحميل الملف؛ حاول إعادة فتحه"); });
     return () => controller.abort();
   }, [url]);
@@ -36,6 +37,7 @@ export function PdfView({ url, autoRotate = true, filename = "document.pdf", pw 
     let dead = false;
     setErr("");
     setReady(false);
+    if (file?.url !== url) return;
     (async () => {
       try {
         // Load the file once per url; rotating or re-rendering reuses it.
@@ -47,7 +49,7 @@ export function PdfView({ url, autoRotate = true, filename = "document.pdf", pw 
               const worker = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
               pdfjs.GlobalWorkerOptions.workerSrc = worker;
               return pdfjs.getDocument({
-                url: catalogPdfUrl(url),
+                data: new Uint8Array(await file.blob.arrayBuffer()),
                 standardFontDataUrl: "/pdf-fonts/",
                 useSystemFonts: false,
                 disableFontFace: true,
@@ -102,7 +104,7 @@ export function PdfView({ url, autoRotate = true, filename = "document.pdf", pw 
     return () => {
       dead = true;
     };
-  }, [url, rotate, sharpZoom, autoRotate]);
+  }, [url, file, rotate, sharpZoom, autoRotate]);
   const btn =
     "flex h-9 w-9 items-center justify-center rounded-full bg-card text-foreground shadow border border-border";
   const print = () => {
@@ -117,12 +119,16 @@ export function PdfView({ url, autoRotate = true, filename = "document.pdf", pw 
     if (!doc || !win) { frame.remove(); return; }
     doc.title = filename;
     const style = doc.createElement("style");
-    style.textContent = "@page{size:auto;margin:0}body{margin:0}img{display:block;width:100%;height:auto;break-after:page}img:last-child{break-after:auto}";
+    const landscape = pages[0]!.width > pages[0]!.height;
+    style.textContent = `@page{size:A4 ${landscape ? "landscape" : "portrait"};margin:5mm}body{margin:0}.pdf-print-page{width:${landscape ? 287 : 200}mm;height:${landscape ? 200 : 287}mm;display:flex;align-items:center;justify-content:center;break-after:page;break-inside:avoid}.pdf-print-page:last-child{break-after:auto}img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}`;
     doc.head.appendChild(style);
     const images = Array.from(pages, (page) => {
       const image = doc.createElement("img");
       image.src = page.toDataURL("image/png");
-      doc.body.appendChild(image);
+      const sheet = doc.createElement("div");
+      sheet.className = "pdf-print-page";
+      sheet.appendChild(image);
+      doc.body.appendChild(sheet);
       return image;
     });
     win.addEventListener("afterprint", () => frame.remove(), { once: true });

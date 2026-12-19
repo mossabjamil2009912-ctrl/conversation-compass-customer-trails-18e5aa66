@@ -10,6 +10,7 @@ import type { SystemSpec } from "@/lib/pvsyst-calc";
 import { sldData, compact } from "@/lib/sld-data";
 import { gridSymbol, loadSymbol } from "@/lib/sld-symbols";
 import { kwpText } from "@/lib/pvsyst-calc";
+import { normalizeA4Pdf } from "@/lib/a4-pdf";
 
 const W = 1300,
   H = 460;
@@ -347,8 +348,9 @@ export async function buildSld(
     pal.muted,
   );
   if (orientation !== "portrait") {
-    await stampWatermark(doc);
-    return doc.save();
+    const a4 = await PDFDocument.load(await normalizeA4Pdf(await doc.save()));
+    await stampWatermark(a4);
+    return a4.save();
   }
   const bytes = await doc.save();
   const out = await PDFDocument.create();
@@ -357,6 +359,7 @@ export async function buildSld(
   const [embedded] = await out.embedPdf(bytes);
   const page = out.addPage([H, W]);
   page.drawPage(embedded!, { x: 0, y: W, rotate: degrees(-90) });
-  await stampWatermark(out);
-  return out.save();
+  const a4 = await PDFDocument.load(await normalizeA4Pdf(await out.save()));
+  await stampWatermark(a4);
+  return a4.save();
 }
