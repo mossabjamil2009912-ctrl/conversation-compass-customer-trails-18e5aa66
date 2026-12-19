@@ -1,5 +1,10 @@
-// @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Blob as NodeBlob } from "node:buffer";
+class TestFormData {
+  private values = new Map<string, unknown>();
+  append(key: string, value: unknown) { this.values.set(key, value); }
+  get(key: string) { return this.values.get(key) ?? null; }
+}
 const fake = vi.hoisted(() => ({
   mode: "admin" as string | undefined,
   send: vi.fn(),
@@ -23,7 +28,10 @@ function data(bytes = "%PDF-" + " ".repeat(100)) {
   return form;
 }
 describe("protected app office-print submission", () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
   beforeEach(() => {
+    vi.stubGlobal("Blob", NodeBlob);
+    vi.stubGlobal("FormData", TestFormData);
     fake.mode = "admin";
     fake.send.mockReset().mockResolvedValue(Response.json({ submitted: true, printed: false }));
     fake.access.mockReset().mockRejectedValue(new Error("Unauthorized"));
