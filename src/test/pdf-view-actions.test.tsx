@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { PdfView } from "@/components/PdfView";
 const fake = vi.hoisted(() => ({ download: vi.fn() }));
 vi.mock("@/lib/file-share", () => ({ downloadBlob: fake.download }));
@@ -15,7 +15,8 @@ function mount() {
 it("downloads the real PDF bytes with the document filename", async () => {
   const blob = new Blob(["pdf"], { type: "application/pdf" });
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, blob: async () => blob }));
-  mount(); fireEvent.click(screen.getByRole("button", { name: "تحميل", exact: true }));
+  await act(async () => { mount(); });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "تحميل" })); });
   await vi.waitFor(() => expect(fake.download).toHaveBeenCalledWith(blob, "عرض السعر.pdf"));
 });
 it("prints only all document pages, not the chat or surrounding app", async () => {
@@ -30,15 +31,15 @@ it("prints only all document pages, not the chat or surrounding app", async () =
       const create = doc.createElement.bind(doc);
       vi.spyOn(doc, "createElement").mockImplementation((tag) => {
         const element = create(tag);
-        if (element instanceof node.contentWindow!.HTMLImageElement) (element as HTMLImageElement).decode = () => Promise.resolve();
+        if (tag === "img") (element as HTMLImageElement).decode = () => Promise.resolve();
         return element;
       });
     }
     return result;
   });
-  mount();
-  await vi.waitFor(() => expect(screen.getByRole("button", { name: "طباعة", exact: true })).toBeEnabled());
-  fireEvent.click(screen.getByRole("button", { name: "طباعة", exact: true }));
+  await act(async () => { mount(); });
+  await vi.waitFor(() => expect(screen.getByRole("button", { name: "طباعة" })).toBeEnabled());
+  fireEvent.click(screen.getByRole("button", { name: "طباعة" }));
   await vi.waitFor(() => expect(print).toHaveBeenCalledOnce());
   const frame = document.querySelector("iframe")!;
   expect(frame.contentDocument!.body.children).toHaveLength(2);
