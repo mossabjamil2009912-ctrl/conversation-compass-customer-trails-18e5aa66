@@ -343,13 +343,13 @@ function Viewer({ id, onClose }: { id: string; onClose: () => void }) {
               <Download className="h-4 w-4" /> تحميل
             </a>
           ) : null}
-          <button
+          {c?.media_type !== "pdf" && <button
             onClick={() => void share()}
             aria-label="مشاركة"
             className="rounded-xl border border-border p-2 hover:text-primary"
           >
             <Share2 className="h-4 w-4" />
-          </button>
+          </button>}
           {c?.file_url && c.media_type !== "pdf" && (
             <a
               href={c.file_url}

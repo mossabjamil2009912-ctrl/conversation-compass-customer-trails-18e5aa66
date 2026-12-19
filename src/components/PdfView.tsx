@@ -19,7 +19,7 @@ export function PdfView({ url, autoRotate = true, filename = "document.pdf", pw 
     void fetch(catalogPdfUrl(url), { signal: controller.signal }).then(async (response) => {
       if (!response.ok) throw new Error("تعذر تحميل الملف");
       const blob = await response.blob();
-      if (!controller.signal.aborted) setFile({ url, blob: new Blob([blob], { type: "application/pdf" }) });
+      if (!controller.signal.aborted) setFile({ url, blob: blob.type === "application/pdf" ? blob : new Blob([blob], { type: "application/pdf" }) });
     }).catch(() => { if (!controller.signal.aborted) setActionError("تعذر تحميل الملف؛ حاول إعادة فتحه"); });
     return () => controller.abort();
   }, [url]);
