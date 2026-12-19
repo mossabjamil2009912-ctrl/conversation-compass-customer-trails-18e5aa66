@@ -68,3 +68,14 @@ it("shrinks below the opening size to 40%, then enlarges again", async () => {
   fireEvent.click(screen.getByRole("button", { name: "تكبير" }));
   expect(pages.style.width).toBe("90%");
 });
+it("allows two-finger pinch to reduce below the opening size", async () => {
+  const view = await act(async () => mount());
+  const pages = view.container.querySelector('canvas')!.parentElement!;
+  const scroller = pages.parentElement!;
+  fireEvent.touchStart(scroller, { touches: [{ clientX: 100, clientY: 200 }, { clientX: 300, clientY: 200 }] });
+  fireEvent.touchMove(scroller, { touches: [{ clientX: 150, clientY: 200 }, { clientX: 250, clientY: 200 }] });
+  expect(pages.style.width).toBe("50%");
+  fireEvent.touchMove(scroller, { touches: [{ clientX: 180, clientY: 200 }, { clientX: 220, clientY: 200 }] });
+  expect(pages.style.width).toBe("40%");
+  fireEvent.touchEnd(scroller, { touches: [] });
+});
