@@ -42,3 +42,8 @@
 - [x] Print directly from the toolbar with pending/error feedback and no choices dialog; keep access checks. Reconnect n8n after the workspace move; office workflow remains active.
 - [x] Verify quote layout and one-click printing in tests and the browser; actual two-page PDF uses A4 dimensions. Physical delivery time remains outside the app's control.
 - [ ] Remove Epson cover sheet: waiting for owner to disable both sender information and email body in Epson Connect.
+
+# Current quote corrections
+- [ ] Trace the failed inverter list and document access without assuming consumption is too high.
+- [ ] Slightly reduce quote text and prevent overlap; preserve A4 and red headers on every page.
+- [ ] Exercise quotation selection, document opening and layout in the browser and regression tests.
