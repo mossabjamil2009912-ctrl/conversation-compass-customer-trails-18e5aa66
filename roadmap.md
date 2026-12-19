@@ -61,3 +61,6 @@
 
 # Document fullscreen
 - [x] Add fullscreen and return controls to PDF and HTML viewers; nine targeted tests pass. Browser checks at 426px and 1280px cover native fullscreen, return, X, rejected-native fallback and Escape, preserving the zoom and document.
+
+# Application fullscreen
+- [x] Add a global fullscreen/return control across all pages using the document root, preserving dialogs and navigation. Targeted tests and browser checks on home/customer at 426px and 1280px passed, including return and Escape. Browser refusal shows an honest message.

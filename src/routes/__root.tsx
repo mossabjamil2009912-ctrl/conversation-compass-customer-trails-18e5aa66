@@ -1,5 +1,6 @@
 import { Toaster } from "@/components/ui/sonner";
 import { AssistantBubble } from "@/components/AssistantBubble";
+import { AppFullscreen } from "@/components/AppFullscreen";
 import { QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
@@ -238,6 +239,7 @@ function RootComponent() {
     >
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <AppFullscreen />
       {!isPortal && !isNoc && <AssistantBubble />}
       {!isPortal && !isNoc && <UpdateGate />}
     </PersistQueryClientProvider>
