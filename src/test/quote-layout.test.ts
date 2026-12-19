@@ -58,6 +58,18 @@ it("preserves the loaded header element rather than cloning an undecoded image",
   expect(header?.getAttribute("width")).toBe("1800");
   expect(header?.getAttribute("height")).toBe("342");
 });
+it("embeds header and QR artwork without using the server origin", () => {
+  const { html } = quoteBody("Q-TEST", { name: "عميل", phone: "", city: "صنعاء" }, lines, "", "http://localhost:8080");
+  document.body.innerHTML = html;
+  const images = [...document.querySelectorAll("img")];
+  expect(images).toHaveLength(2);
+  for (const image of images) {
+    const src = image.getAttribute("src")!;
+    expect(src).toMatch(/^data:image\/jpeg;base64,/);
+    expect(atob(src.split(",")[1]!)).toMatch(/^\xff\xd8/);
+  }
+  expect(html).not.toContain("http://localhost:8080");
+});
 it("does not invent panels or batteries for quotes that contain neither", () => {
   const root = mount([lines[1]!]);
   expect(root.querySelectorAll(".quote-sheet")).toHaveLength(1);

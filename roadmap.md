@@ -44,6 +44,7 @@
 - [ ] Remove Epson cover sheet: waiting for owner to disable both sender information and email body in Epson Connect.
 
 # Current quote corrections
+- [ ] Embed header and QR artwork independently of server origin; verify the customer quote with external image requests blocked.
 - [x] Keep the loaded first-page header, reserve its dimensions and check decoding; bound PDF word drawing to measured text boxes. Desktop and mobile Chromium opened and downloaded A4 PDFs; first-page artwork was visually checked. Full suite: 166 files / 1,075 tests. Samsung Internet still needs the owner's device check.
 - [x] Reproduce both misleading inverter failure and access denial with cookies omitted; wire server-sealed user sessions into RPCs without loosening ownership.
 - [x] Slightly reduce quote text, widen unit/count columns and prevent overlap; preserve A4 and red headers on every page.
