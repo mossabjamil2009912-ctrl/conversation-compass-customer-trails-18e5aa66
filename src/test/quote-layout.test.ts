@@ -27,6 +27,17 @@ it("keeps only panels and batteries on page one and moves the inverter and total
   paginateQuoteSheets(root);
   expect(root.querySelectorAll(".quote-sheet")).toHaveLength(2);
 });
+it("repeats the complete column header on every quote sheet including the last", () => {
+  const root = mount();
+  const sheets = [...root.querySelectorAll(".quote-sheet")];
+  expect(sheets).toHaveLength(2);
+  for (const sheet of sheets) {
+    expect(sheet.querySelectorAll(".items thead")).toHaveLength(1);
+    expect([...sheet.querySelectorAll(".items thead th")].map((cell) => cell.textContent)).toEqual([
+      "م", "الصنف والمواصفات", "الوحدة", "الكمية", "السعر", "الإجمالي",
+    ]);
+  }
+});
 it("does not invent panels or batteries for quotes that contain neither", () => {
   const root = mount([lines[1]!]);
   expect(root.querySelectorAll(".quote-sheet")).toHaveLength(1);
