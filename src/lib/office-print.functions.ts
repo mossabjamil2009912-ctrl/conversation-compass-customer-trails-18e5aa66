@@ -15,10 +15,10 @@ export const sendOfficePrint = createServerFn({ method: "POST" })
     const isAdmin = session.data.mode === "admin" || passwordMatches(data.pw, process.env["DASHBOARD_PASSWORD"]);
     if (!isAdmin) {
       const access = await requireQuoteAccess(data.pw, process.env["DASHBOARD_PASSWORD"], process.env["QUOTE_SESSION_SECRET"]).catch(() => {
-        throw new Error("ادخل إلى مسار المستخدم أولاً للطباعة على طابعة المكتب، أو اختر الطباعة من هذا الجهاز");
+        throw new Error("ادخل إلى مسار المستخدم أولاً للطباعة على طابعة المكتب");
       });
       if (!officePrintAllowed(access.session?.data ?? {})) {
-        throw new Error("طابعة المكتب متاحة لفريق أكتس والعملاء ذوي رابط موثّق؛ يمكنك الطباعة من جهازك");
+        throw new Error("طابعة المكتب متاحة لفريق أكتس والعملاء ذوي رابط موثّق");
       }
     }
     await validateOfficePdf(data.file);

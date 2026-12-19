@@ -63,8 +63,8 @@ export function quoteBody(
   .qt .items tr.it:nth-child(even) td{background:#fafafa}
   .qt td.c{text-align:center;font-weight:700}
   .qt td.m{text-align:center;font-weight:700;white-space:nowrap}
-  .qt .t{font-weight:800;font-size:17px;line-height:1.5;margin-bottom:5px;text-align:right}
-  .qt .sp{font-size:15px;line-height:1.65;text-align:right}
+  .qt .t{font-weight:800;font-size:16px;line-height:1.4;margin-bottom:5px;text-align:right}
+  .qt .sp{font-size:12px;line-height:1.25;text-align:right}
   .qt .sp .sl{padding:1px 0;border-top:1px dotted #e0e0e0;unicode-bidi:plaintext}
   .qt .sp .sl:first-child{border-top:0}
   .qt .sp b{font-weight:700;color:#222}
@@ -84,7 +84,7 @@ export function quoteBody(
   <tr>${info("الموقع:", esc(cust.city || "—"))}<td class="gap"></td>${info("التاريخ:", ltr(date))}</tr>
   <tr>${info("الموبايل:", cust.phone ? ltr("+" + cust.phone.replace(/^\+/, "")) : "—")}<td class="gap"></td>${info("العملة:", "الدولار الأمريكي")}</tr>
   </tbody></table>
-  <table class="items"><colgroup><col style="width:26px"><col><col style="width:45px"><col style="width:44px"><col style="width:88px"><col style="width:96px"></colgroup>
+  <table class="items"><colgroup><col style="width:26px"><col><col style="width:40px"><col style="width:40px"><col style="width:80px"><col style="width:88px"></colgroup>
   <thead><tr><th>م</th><th>الصنف والمواصفات</th><th>الوحدة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
   <tbody>${rows}<tr class="tot"><td colspan="5" class="lbl">الإجمالي الكلي</td><td class="m">${ltr(money(total))}</td></tr></tbody></table>
   <table class="ft"><tr><td style="width:56px"><img src="${o}${qrAsset.url}"></td><td style="text-align:center"><span class="ltr">www.actesgroup.com · info@actesgroup.com</span></td><td style="text-align:left;white-space:nowrap">طبع بواسطة: <span class="ltr">ACTES</span> · <span class="ltr">${stamp}</span></td></tr></table></div>`;

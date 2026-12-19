@@ -31,7 +31,7 @@ it("submits the PDF on one click without a choice dialog or duplicate pending re
   fake.send.mockReset().mockReturnValue(new Promise((resolve) => { finish = resolve; }));
   await act(async () => { mount(); });
   await vi.waitFor(() => expect(screen.getByRole("button", { name: "طباعة" })).toBeEnabled());
-  fireEvent.click(screen.getByRole("button", { name: "طباعة" }));
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "طباعة" })); });
   await vi.waitFor(() => expect(fake.send).toHaveBeenCalledOnce());
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "جارٍ الإرسال…" })).toBeDisabled();
@@ -46,7 +46,7 @@ it("shows a print failure in the viewer without a choices dialog or false succes
   fake.send.mockReset().mockRejectedValue(new Error("تعذر إرسال الملف إلى طابعة المكتب"));
   await act(async () => { mount(); });
   await vi.waitFor(() => expect(screen.getByRole("button", { name: "طباعة" })).toBeEnabled());
-  fireEvent.click(screen.getByRole("button", { name: "طباعة" }));
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "طباعة" })); });
   await vi.waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("تعذر إرسال الملف"));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
