@@ -1,5 +1,5 @@
 {
-  "name": "ACTES — طباعة المكتب (بانتظار ربط Gmail)",
+  "name": "ACTES — طباعة المكتب (Epson Connect)",
   "nodes": [
     {
       "id": "office-print-webhook",
@@ -37,7 +37,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const items = $input.all();\nif (items.length !== 1) throw new Error('Only one PDF per print request');\nconst item = items[0];\nconst bytes = await this.helpers.getBinaryDataBuffer(0, 'data');\nif (bytes.length < 100 || bytes.length > 15 * 1024 * 1024 || bytes.subarray(0, 5).toString() !== '%PDF-') throw new Error('Invalid PDF or size exceeds 15 MiB');\nitem.binary.data.fileName = 'ACTES-document.pdf';\nitem.binary.data.mimeType = 'application/pdf';\nreturn [{json: {}, binary: item.binary}];"
+        "jsCode": "const items = $input.all();\nif (items.length !== 1) throw new Error(\"Only one PDF per print request\");\nconst item = items[0];\nconst binaryKeys = Object.keys(item.binary || {});\nif (binaryKeys.length === 0) throw new Error(\"No file uploaded\");\nconst prop = binaryKeys[0];\nconst bytes = await this.helpers.getBinaryDataBuffer(0, prop);\nif (bytes.length < 100 || bytes.length > 15 * 1024 * 1024 || bytes.subarray(0, 5).toString() !== \"%PDF-\") throw new Error(\"Invalid PDF or size exceeds 15 MiB\");\nreturn [{json: {}, binary: {data: {...item.binary[prop], fileName: \"ACTES-document.pdf\", mimeType: \"application/pdf\"}}}];"
       }
     },
     {
@@ -50,7 +50,7 @@
         0
       ],
       "parameters": {
-        "fromEmail": "Sufiyangamilali77@gmail.com",
+        "fromEmail": "print@actes.tech",
         "toEmail": "enm27148t0prc6@print.epsonconnect.com",
         "subject": "ACTES document",
         "emailFormat": "text",
@@ -58,6 +58,12 @@
         "options": {
           "attachments": "data",
           "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "rERuoRXLNeQFJNwO",
+          "name": "ACTES Office Printer Hostinger SMTP"
         }
       }
     },
