@@ -47,3 +47,4 @@
 - [ ] Trace the failed inverter list and document access without assuming consumption is too high.
 - [ ] Slightly reduce quote text and prevent overlap; preserve A4 and red headers on every page.
 - [ ] Exercise quotation selection, document opening and layout in the browser and regression tests.
+- [ ] Show customer details and the top brand header only on page one; keep the red column header on all pages.
