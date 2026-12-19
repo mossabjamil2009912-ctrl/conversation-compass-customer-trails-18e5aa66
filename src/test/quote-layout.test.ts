@@ -38,6 +38,16 @@ it("repeats the complete column header on every quote sheet including the last",
     ]);
   }
 });
+it("keeps the brand header and customer details only on the first sheet", () => {
+  const root = mount();
+  const sheets = [...root.querySelectorAll(".quote-sheet")];
+  expect(sheets).toHaveLength(2);
+  expect(sheets[0]!.querySelectorAll(".hdr")).toHaveLength(1);
+  expect(sheets[0]!.querySelectorAll(".info")).toHaveLength(1);
+  expect(sheets[1]!.querySelector(".hdr")).toBeNull();
+  expect(sheets[1]!.querySelector(".info")).toBeNull();
+  expect(sheets[1]!.firstElementChild?.className).toBe("items");
+});
 it("does not invent panels or batteries for quotes that contain neither", () => {
   const root = mount([lines[1]!]);
   expect(root.querySelectorAll(".quote-sheet")).toHaveLength(1);

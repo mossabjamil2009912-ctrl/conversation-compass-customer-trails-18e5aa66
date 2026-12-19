@@ -18,6 +18,13 @@ const items = [
   inv("INV_SOLIS_125K_3P_HV", 9000),
 ];
 describe("equation sizing", () => {
+  it("offers inverters for 384.6 daily kWh rather than rejecting the consumption", () => {
+    expect(inverterOptions(items, 384.6, true, D, true).length).toBeGreaterThan(0);
+  });
+  it("supports 6300 daily kWh with a feasible high-voltage inverter set", () => {
+    const options = inverterOptions(items, 6300, true, { ...D, sun: 5.5, coldFactor: 1, vmaxHV: 850 }, true);
+    expect(options).toEqual(expect.arrayContaining([expect.objectContaining({ key: "INV_SOLIS_125K_3P_HV", units: 5 })]));
+  });
   const hvP = {
     key: "INV_DEYE_30K_3P_HV",
     name: "Deye 30",

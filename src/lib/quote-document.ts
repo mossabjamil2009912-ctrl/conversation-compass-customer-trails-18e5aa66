@@ -45,14 +45,14 @@ export function quoteBody(
       : []),
     ...(notes ? [notes] : []),
   ];
-  const css = `.qt{font-family:Cairo,sans-serif;color:#1a1a1a;direction:rtl;width:190mm;margin:0 auto;font-size:16px;background:#fff;letter-spacing:0;word-spacing:0}
+  const css = `.qt{font-family:Cairo,sans-serif;color:#1a1a1a;direction:rtl;width:190mm;margin:0 auto;font-size:14px;line-height:1.6;background:#fff;letter-spacing:0;word-spacing:0}
   .qt .quote-sheet{height:281mm;overflow:visible;break-after:page;display:flow-root}
   .qt .quote-sheet:last-child{break-after:auto}
   .qt *{box-sizing:border-box;letter-spacing:0}
   .qt .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
   .qt bdi{unicode-bidi:isolate}
   .qt .hdr{width:100%;display:block}
-  .qt .info{width:100%;border-collapse:collapse;margin:8px 0 8px;font-size:15px}
+  .qt .info{width:100%;border-collapse:collapse;margin:8px 0 8px;font-size:14px}
   .qt .info td{border:0;padding:2px 4px;vertical-align:middle}
   .qt .info .l{color:#666;width:90px;white-space:nowrap}
   .qt .info .val{font-weight:700}
@@ -60,21 +60,22 @@ export function quoteBody(
   .qt .items{width:100%;border-collapse:collapse;table-layout:fixed}
   .qt .items thead{display:table-header-group;print-color-adjust:exact}
   .qt .items thead tr{background:#ed1c24;print-color-adjust:exact}
-  .qt .items th{background:#ed1c24;color:#000;font-weight:700;font-size:14px;border:1px solid #c4161d;padding:6px 3px;text-align:center;print-color-adjust:exact}
-  .qt .items td{border:1px solid #bdbdbd;vertical-align:top;padding:7px 5px;font-size:14px;overflow-wrap:anywhere}
+  .qt .items th{background:#ed1c24;color:#000;font-weight:700;font-size:12px;border:1px solid #c4161d;padding:6px 2px;text-align:center;overflow-wrap:anywhere;print-color-adjust:exact}
+  .qt .items td{border:1px solid #bdbdbd;vertical-align:top;padding:7px 5px;font-size:13px;overflow-wrap:anywhere}
   .qt .items tr.it:nth-child(even) td{background:#fafafa}
   .qt td.c{text-align:center;font-weight:700}
-  .qt td.m{text-align:center;font-weight:700;white-space:nowrap}
-  .qt .t{font-weight:800;font-size:16px;line-height:1.4;margin-bottom:5px;text-align:right}
-  .qt .sp{font-size:12px;line-height:1.25;text-align:right}
+  .qt td.m{text-align:center;font-weight:700;white-space:normal}
+  .qt td.m .ltr{max-width:100%;overflow-wrap:anywhere}
+  .qt .t{font-weight:800;font-size:15px;line-height:1.6;margin-bottom:5px;text-align:right}
+  .qt .sp{font-size:11.5px;line-height:1.6;text-align:right}
   .qt .sp .sl{padding:1px 0;border-top:1px dotted #e0e0e0;unicode-bidi:plaintext}
   .qt .sp .sl:first-child{border-top:0}
   .qt .sp b{font-weight:700;color:#222}
   .qt tr{page-break-inside:avoid}
-  .qt .tot td{font-weight:800;font-size:16px;padding:7px 4px;border:1px solid #bdbdbd}
+  .qt .tot td{font-weight:800;font-size:14px;padding:7px 4px;border:1px solid #bdbdbd}
   .qt .tot .lbl{background:#f1f1f1;text-align:left}
   .qt .tot td.m{color:#ed1c24;background:#fff}
-  .qt .notes{font-size:15px;margin-top:10px;line-height:1.8}
+  .qt .notes{font-size:14px;margin-top:10px;line-height:1.8}
   .qt .notes b{color:#ed1c24}
   .qt .ft{width:100%;border-collapse:collapse;margin-top:18px;border-top:1.5px solid #ed1c24;font-size:11px;color:#444}
   .qt .ft td{padding:6px 4px 0;vertical-align:middle}
@@ -86,7 +87,7 @@ export function quoteBody(
   <tr>${info("الموقع:", esc(cust.city || "—"))}<td class="gap"></td>${info("التاريخ:", ltr(date))}</tr>
   <tr>${info("الموبايل:", cust.phone ? ltr("+" + cust.phone.replace(/^\+/, "")) : "—")}<td class="gap"></td>${info("العملة:", "الدولار الأمريكي")}</tr>
   </tbody></table>
-  <table class="items"><colgroup><col style="width:26px"><col><col style="width:40px"><col style="width:40px"><col style="width:80px"><col style="width:88px"></colgroup>
+  <table class="items"><colgroup><col style="width:26px"><col><col style="width:48px"><col style="width:48px"><col style="width:80px"><col style="width:88px"></colgroup>
   <thead><tr><th>م</th><th>الصنف والمواصفات</th><th>الوحدة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
   <tbody>${rows}<tr class="tot"><td colspan="5" class="lbl">الإجمالي الكلي</td><td class="m">${ltr(money(total))}</td></tr></tbody></table>
   <table class="ft"><tr><td style="width:56px"><img src="${o}${qrAsset.url}"></td><td style="text-align:center"><span class="ltr">www.actesgroup.com · info@actesgroup.com</span></td><td style="text-align:left;white-space:nowrap">طبع بواسطة: <span class="ltr">ACTES</span> · <span class="ltr">${stamp}</span></td></tr></table></div>`;
