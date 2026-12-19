@@ -52,17 +52,17 @@ it("loads a clicked document in its own card without a new user message", async 
   let finish!: (value: { ready: boolean; code: string }) => void;
   fake.prepare.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
   const view = mount(true); await quote();
-  const messagesBefore = view.container.querySelectorAll(".bg-primary.text-primary-foreground").length;
+  const messagesBefore = view.container.querySelectorAll("div.bg-primary.text-primary-foreground").length;
   const slot = screen.getByTestId("assistant-document-quote");
   fireEvent.click(within(slot).getByRole("button", { name: "عرض السعر" }));
   expect(within(slot).getByRole("status")).toHaveTextContent("جارٍ تجهيز عرض السعر");
   expect(within(slot).getByRole("button")).toBeDisabled();
   expect(view.container.querySelectorAll(".animate-spin")).toHaveLength(1);
-  expect(view.container.querySelectorAll(".bg-primary.text-primary-foreground")).toHaveLength(messagesBefore);
+  expect(view.container.querySelectorAll("div.bg-primary.text-primary-foreground")).toHaveLength(messagesBefore);
   await act(async () => { finish({ ready: true, code: "DOC-0123456789ABCDEF0123" }); });
   await within(slot).findByRole("button", { name: "فتح" });
   expect(screen.queryByRole("status")).toBeNull();
-  expect(view.container.querySelectorAll(".bg-primary.text-primary-foreground")).toHaveLength(messagesBefore);
+  expect(view.container.querySelectorAll("div.bg-primary.text-primary-foreground")).toHaveLength(messagesBefore);
 });
 it("outside the customer path studies open as files instead of WhatsApp links", async () => {
   mount(false); await quote();
