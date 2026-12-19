@@ -60,7 +60,7 @@ export function quoteBody(
   .qt .items{width:100%;border-collapse:collapse;table-layout:fixed}
   .qt .items thead{display:table-header-group;print-color-adjust:exact}
   .qt .items thead tr{background:#ed1c24;print-color-adjust:exact}
-  .qt .items th{background:#ed1c24;color:#000;font-weight:700;font-size:13px;border:1px solid #c4161d;padding:6px 3px;text-align:center;print-color-adjust:exact}
+  .qt .items th{background:#ed1c24;color:#000;font-weight:700;font-size:12px;border:1px solid #c4161d;padding:6px 2px;text-align:center;overflow-wrap:anywhere;print-color-adjust:exact}
   .qt .items td{border:1px solid #bdbdbd;vertical-align:top;padding:7px 5px;font-size:13px;overflow-wrap:anywhere}
   .qt .items tr.it:nth-child(even) td{background:#fafafa}
   .qt td.c{text-align:center;font-weight:700}
@@ -87,7 +87,7 @@ export function quoteBody(
   <tr>${info("الموقع:", esc(cust.city || "—"))}<td class="gap"></td>${info("التاريخ:", ltr(date))}</tr>
   <tr>${info("الموبايل:", cust.phone ? ltr("+" + cust.phone.replace(/^\+/, "")) : "—")}<td class="gap"></td>${info("العملة:", "الدولار الأمريكي")}</tr>
   </tbody></table>
-  <table class="items"><colgroup><col style="width:26px"><col><col style="width:40px"><col style="width:40px"><col style="width:80px"><col style="width:88px"></colgroup>
+  <table class="items"><colgroup><col style="width:26px"><col><col style="width:48px"><col style="width:48px"><col style="width:80px"><col style="width:88px"></colgroup>
   <thead><tr><th>م</th><th>الصنف والمواصفات</th><th>الوحدة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
   <tbody>${rows}<tr class="tot"><td colspan="5" class="lbl">الإجمالي الكلي</td><td class="m">${ltr(money(total))}</td></tr></tbody></table>
   <table class="ft"><tr><td style="width:56px"><img src="${o}${qrAsset.url}"></td><td style="text-align:center"><span class="ltr">www.actesgroup.com · info@actesgroup.com</span></td><td style="text-align:left;white-space:nowrap">طبع بواسطة: <span class="ltr">ACTES</span> · <span class="ltr">${stamp}</span></td></tr></table></div>`;
