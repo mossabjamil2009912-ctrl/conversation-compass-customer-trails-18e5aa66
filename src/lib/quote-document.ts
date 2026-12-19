@@ -58,7 +58,9 @@ export function quoteBody(
   .qt .info .val{font-weight:700}
   .qt .info .gap{width:24px}
   .qt .items{width:100%;border-collapse:collapse;table-layout:fixed}
-  .qt .items th{background:#ed1c24;color:#000;font-weight:700;font-size:14px;border:1px solid #c4161d;padding:6px 3px;text-align:center}
+  .qt .items thead{display:table-header-group;print-color-adjust:exact}
+  .qt .items thead tr{background:#ed1c24;print-color-adjust:exact}
+  .qt .items th{background:#ed1c24;color:#000;font-weight:700;font-size:14px;border:1px solid #c4161d;padding:6px 3px;text-align:center;print-color-adjust:exact}
   .qt .items td{border:1px solid #bdbdbd;vertical-align:top;padding:7px 5px;font-size:14px;overflow-wrap:anywhere}
   .qt .items tr.it:nth-child(even) td{background:#fafafa}
   .qt td.c{text-align:center;font-weight:700}
