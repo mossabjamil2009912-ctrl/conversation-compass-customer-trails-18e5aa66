@@ -8,6 +8,7 @@ export type AutoRule = {
   match: "all" | "any";
   inv_kw: number[];
   bat_kwh: number[];
+  battery_keys?: string[];
   battery_presence?: "any" | "present" | "absent";
   panel_keys: string[];
   panels_min: number | null;
@@ -23,6 +24,7 @@ export const emptyRule = (): AutoRule => ({
   match: "all",
   inv_kw: [],
   bat_kwh: [],
+  battery_keys: [],
   panel_keys: [],
   panels_min: null,
   panels_max: null,
@@ -55,6 +57,7 @@ export type QuoteCtx = {
   type: QuoteType;
   inv: number[];
   bat: number[];
+  batteryKeys?: string[];
   inverters?: { kw: number; qty: number }[];
   hasBattery?: boolean;
   panels: { key: string; qty: number }[];
@@ -81,6 +84,7 @@ export function quoteCtx(
     bat: number[] = [],
     panels: { key: string; qty: number }[] = [];
   const inverters: { kw: number; qty: number }[] = [];
+  const batteryKeys: string[] = [];
   let hasBattery = false;
   for (const l of lines) {
     if (l.auto) continue;
@@ -88,7 +92,10 @@ export function quoteCtx(
     const it = k ? items.find((i) => i.key === k) : null;
     if (!it || !(l.qty > 0)) continue;
     const kw = kwOf(it.name);
-    if (it.category === "batteries") hasBattery = true;
+    if (it.category === "batteries") {
+      hasBattery = true;
+      batteryKeys.push(it.key);
+    }
     if (it.category === "inverters" && kw != null) inverters.push({ kw, qty: l.qty });
     if (it.category === "inverters" && kw != null) inv.push(kw);
     else if (it.category === "batteries" && kw != null) bat.push(kw);
@@ -100,6 +107,7 @@ export function quoteCtx(
     bat,
     inverters,
     hasBattery,
+    batteryKeys,
     panels,
   };
 }
@@ -111,6 +119,8 @@ const panelCount = (r: AutoRule, c: QuoteCtx) =>
 
 export function ruleMatches(r: AutoRule, c: QuoteCtx): boolean {
   const hasBattery = c.hasBattery ?? c.bat.length > 0;
+  // A selected model restricts the rule even when other conditions use OR.
+  if (r.battery_keys?.length && !c.batteryKeys?.some((key) => r.battery_keys!.includes(key))) return false;
   if (r.battery_presence === "present" && !hasBattery) return false;
   if (r.battery_presence === "absent" && hasBattery) return false;
   if (r.scope === "all") return true;
