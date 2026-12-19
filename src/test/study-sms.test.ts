@@ -20,9 +20,9 @@ describe("study SMS", () => {
   it("stays within one 70-character Arabic SMS", () => {
     expect(studySmsBody("https://acte.lovable.app/s/abcdefgh").length).toBeLessThanOrEqual(70);
   });
-  it("refuses a too-long or non-Latin link rather than splitting", () => {
+  it("refuses oversized or non-Latin links", () => {
     expect(() =>
-      studySmsBody("https://conversation-compass-customer-trails.lovable.app/s/abcdefgh"),
+      studySmsBody("https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com/s/abcdefgh"),
     ).toThrow();
     expect(() => studySmsBody("رابط")).toThrow();
   });

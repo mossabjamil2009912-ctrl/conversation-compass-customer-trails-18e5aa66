@@ -20,6 +20,8 @@ vi.mock("@/lib/db.server", () => ({
   },
 }));
 
+vi.mock("@/lib/app-origin.server", () => ({ publicAppOrigin: () => "https://new-actes.example.com" }));
+
 import { sendStudySms } from "@/lib/study-sms.functions";
 const send = sendStudySms as unknown as (args: {
   data: { code: string; origin: string };
@@ -62,7 +64,7 @@ describe("study SMS dispatch", () => {
     };
     expect(p.to).toBe("+967773903901");
     expect(p.channel).toBe("sms");
-    expect(p.body).toBe("شركة أكتس: ملف منظومتك جاهز\nhttps://acte.lovable.app/s/abcdefgh");
+    expect(p.body).toBe("شركة أكتس: ملف منظومتك جاهز\nhttps://new-actes.example.com/s/abcdefgh");
     expect(mocks.update).toHaveBeenCalledWith({ status: "sent", error: null });
   });
 
