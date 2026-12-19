@@ -1,7 +1,8 @@
-// @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Blob as NodeBlob } from "node:buffer";
 import { PDFDocument, degrees } from "pdf-lib";
 import { A4_WIDTH, A4_HEIGHT, a4PdfBlob, normalizeA4Pdf } from "@/lib/a4-pdf";
+afterEach(() => vi.unstubAllGlobals());
 
 async function make(sizes: [number, number][], rotation = 0) {
   const doc = await PDFDocument.create();
@@ -36,6 +37,7 @@ describe("A4 document standard", () => {
     expect(result.getPage(0).getRotation().angle).toBe(0);
   });
   it("provides A4 PDF bytes to all file actions", async () => {
+    vi.stubGlobal("Blob", NodeBlob);
     const blob = await a4PdfBlob(new Blob([await make([[612, 792]]) as BlobPart], { type: "application/pdf" }));
     expect(blob.type).toBe("application/pdf");
     const doc = await PDFDocument.load(await blob.arrayBuffer());
