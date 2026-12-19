@@ -58,7 +58,21 @@ export function paginateQuoteSheets(root: HTMLElement) {
     return appendRow(continuation, makeSheet());
   };
   let current = makeSheet();
-  for (const row of first) current = appendRow(row, current);
+  // Measure the complete first-page group before moving any product away.
+  // Tighten whitespace first, then use one bounded type size across all sheets.
+  current.body.append(...first);
+  for (let density = 1; !fits(current.sheet) && density <= 4; density++) {
+    root.style.setProperty("--quote-cell-pad", `${Math.max(3, 7 - density * 2)}px`);
+    root.style.setProperty("--quote-spec-pad", density === 1 ? "0.5px" : "0px");
+    root.style.setProperty("--quote-leading", density === 1 ? "1.45" : "1.35");
+    root.style.setProperty("--quote-spec-size", `${11.5 - Math.max(0, density - 2) * 0.5}px`);
+    root.style.setProperty("--quote-title-size", `${15 - Math.max(0, density - 2)}px`);
+  }
+  if (!fits(current.sheet)) {
+    // Exceptionally long specifications still continue without loss or clipping.
+    first.forEach((row) => row.remove());
+    for (const row of first) current = appendRow(row, current);
+  }
   if (first.length && (rest.length || total || footer)) current = makeSheet();
   for (const row of rest) current = appendRow(row, current);
   if (total) {
@@ -79,7 +93,10 @@ export function paginateQuoteSheets(root: HTMLElement) {
       const extra = Math.max(0, sheet.clientHeight - used - 2) / itemRows.length;
       itemRows.forEach((row) => {
         const specs = [...row.querySelectorAll<HTMLElement>(".sl")];
-        if (specs.length) specs.forEach((spec) => { spec.style.paddingBlock = `${1 + extra / (2 * specs.length)}px`; });
+        if (specs.length) specs.forEach((spec) => {
+          const padding = parseFloat(doc.defaultView?.getComputedStyle(spec).paddingTop ?? "1") || 0;
+          spec.style.paddingBlock = `${padding + extra / (2 * specs.length)}px`;
+        });
         else row.style.height = `${row.getBoundingClientRect().height + extra}px`;
       });
     }
