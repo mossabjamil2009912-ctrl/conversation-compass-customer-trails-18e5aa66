@@ -23,6 +23,7 @@ import {
   type RGB,
 } from "pdf-lib";
 import { stampWatermark } from "@/lib/pdf-watermark";
+import { paginateQuoteSheets } from "@/lib/quote-layout";
 import fontkit from "@pdf-lib/fontkit";
 import font0 from "../../public/fonts/pdf-cairo-ar-r.ttf.local.json";
 import font1 from "../../public/fonts/pdf-cairo-ar-b.ttf.local.json";
@@ -606,6 +607,8 @@ async function openFrame(width: number, height: number, html: string) {
           }),
     ),
   );
+  const quote = d.querySelector<HTMLElement>('[data-quote-layout="true"]');
+  if (quote) paginateQuoteSheets(quote);
   return { frame, d };
 }
 
@@ -693,8 +696,12 @@ export async function vectorFlowPdf(
       return c.pop();
     };
     const bands: [number, number][] = [];
+    const sheets = [...root.querySelectorAll(".quote-sheet")];
+    if (sheets.length) {
+      sheets.forEach((sheet) => { const rect = sheet.getBoundingClientRect(); bands.push([rect.top, rect.bottom]); });
+    }
     let y0 = r.top;
-    while (y0 < r.bottom - 1) {
+    while (!sheets.length && y0 < r.bottom - 1) {
       let y1 = Math.min(r.bottom, y0 + pagePx);
       if (y1 < r.bottom) {
         let c = cuts.filter((c0) => c0 > y0 + 40 && c0 <= y1).pop();
