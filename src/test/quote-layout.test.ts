@@ -1,0 +1,35 @@
+import { afterEach, expect, it } from "vitest";
+import { paginateQuoteSheets } from "@/lib/quote-layout";
+import { quoteBody } from "@/lib/quote-document";
+import type { Line } from "@/lib/quote-calculations";
+afterEach(() => { document.body.replaceChildren(); });
+const lines: Line[] = [
+  { key: "PV_TEST", name: "ألواح", unit: "حبة", qty: 10, price: 100, specs: ["القدرة: 595 واط"] },
+  { key: "INV_TEST", name: "إنفرتر", unit: "حبة", qty: 1, price: 500, specs: ["القدرة: 8 كيلوواط"] },
+  { key: "BAT_TEST", name: "بطارية", unit: "حبة", qty: 2, price: 1800, specs: ["السعة: 16 كيلوواط ساعة"] },
+];
+function mount(ls = lines) {
+  const { html } = quoteBody("Q-TEST", { name: "عميل", phone: "", city: "صنعاء" }, ls, "", "http://localhost:8080");
+  document.body.innerHTML = html;
+  const root = document.querySelector<HTMLElement>(".qt")!;
+  paginateQuoteSheets(root);
+  return root;
+}
+it("keeps only panels and batteries on page one and moves the inverter and total to later pages", () => {
+  const root = mount();
+  const sheets = root.querySelectorAll(".quote-sheet");
+  expect(sheets).toHaveLength(2);
+  expect([...sheets[0]!.querySelectorAll("tr.it")].map((r) => r.getAttribute("data-category"))).toEqual(["panels", "batteries"]);
+  expect(sheets[0]!.querySelector("tr.tot")).toBeNull();
+  expect(sheets[1]!.querySelector("tr.it")?.getAttribute("data-category")).toBe("inverters");
+  expect(sheets[1]!.querySelector("tr.tot")?.textContent).toContain("5,100.00");
+  expect(root.querySelectorAll(".sl")).toHaveLength(3);
+  paginateQuoteSheets(root);
+  expect(root.querySelectorAll(".quote-sheet")).toHaveLength(2);
+});
+it("does not invent panels or batteries for quotes that contain neither", () => {
+  const root = mount([lines[1]!]);
+  expect(root.querySelectorAll(".quote-sheet")).toHaveLength(1);
+  expect(root.querySelector("tr.it")?.textContent).toContain("إنفرتر");
+  expect(root.querySelector("tr.tot")?.textContent).toContain("500.00");
+});

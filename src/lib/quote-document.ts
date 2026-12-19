@@ -1,4 +1,6 @@
 import type { Line } from "./quote-calculations";
+import { documentCategory } from "./customer-documents";
+import { paginateQuoteSheets } from "./quote-layout";
 import headerAsset from "../../public/quote-header.jpg.local.json";
 import qrAsset from "../../public/quote-qr.jpg.local.json";
 import arabicAsset from "../../public/fonts/cairo-ar.woff2.local.json";
@@ -33,7 +35,7 @@ export function quoteBody(
   const rows = lines
     .map(
       (l, i) =>
-        `<tr class="it"><td class="c">${i + 1}</td><td class="nm"><div class="t">${esc(l.name)}</div>${l.specs.length ? `<div class="sp">${l.specs.map(specRow).join("")}</div>` : ""}</td>${/تركيب/.test(l.name) ? `<td class="c"></td><td class="c"></td><td class="m"></td>` : `<td class="c">${esc(l.unit ?? "حبة")}</td><td class="c">${l.qty}</td><td class="m">${ltr(money(l.price))}</td>`}<td class="m">${ltr(money(l.price * l.qty))}</td></tr>`,
+        `<tr class="it" data-category="${esc(documentCategory(l) ?? "")}"><td class="c">${i + 1}</td><td class="nm"><div class="t">${esc(l.name)}</div>${l.specs.length ? `<div class="sp">${l.specs.map(specRow).join("")}</div>` : ""}</td>${/تركيب/.test(l.name) ? `<td class="c"></td><td class="c"></td><td class="m"></td>` : `<td class="c">${esc(l.unit ?? "حبة")}</td><td class="c">${l.qty}</td><td class="m">${ltr(money(l.price))}</td>`}<td class="m">${ltr(money(l.price * l.qty))}</td></tr>`,
     )
     .join("");
   const noteList = [
@@ -43,48 +45,51 @@ export function quoteBody(
       : []),
     ...(notes ? [notes] : []),
   ];
-  const css = `.qt{font-family:Cairo,sans-serif;color:#1a1a1a;direction:rtl;width:190mm;margin:0 auto;font-size:11px;background:#fff;letter-spacing:0;word-spacing:0}
+  const css = `.qt{font-family:Cairo,sans-serif;color:#1a1a1a;direction:rtl;width:190mm;margin:0 auto;font-size:16px;background:#fff;letter-spacing:0;word-spacing:0}
+  .qt .quote-sheet{height:281mm;overflow:visible;break-after:page;display:flow-root}
+  .qt .quote-sheet:last-child{break-after:auto}
   .qt *{box-sizing:border-box;letter-spacing:0}
   .qt .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
   .qt bdi{unicode-bidi:isolate}
   .qt .hdr{width:100%;display:block}
-  .qt .info{width:100%;border-collapse:collapse;margin:8px 0 8px;font-size:11.5px}
+  .qt .info{width:100%;border-collapse:collapse;margin:8px 0 8px;font-size:15px}
   .qt .info td{border:0;padding:2px 4px;vertical-align:middle}
   .qt .info .l{color:#666;width:90px;white-space:nowrap}
   .qt .info .val{font-weight:700}
   .qt .info .gap{width:24px}
   .qt .items{width:100%;border-collapse:collapse;table-layout:fixed}
-  .qt .items th{background:#ed1c24;color:#000;font-weight:700;font-size:10px;border:1px solid #c4161d;padding:4px 3px;text-align:center}
-  .qt .items td{border:1px solid #bdbdbd;vertical-align:top;padding:4px 4px;font-size:9.5px}
+  .qt .items th{background:#ed1c24;color:#000;font-weight:700;font-size:14px;border:1px solid #c4161d;padding:6px 3px;text-align:center}
+  .qt .items td{border:1px solid #bdbdbd;vertical-align:top;padding:7px 5px;font-size:14px;overflow-wrap:anywhere}
   .qt .items tr.it:nth-child(even) td{background:#fafafa}
   .qt td.c{text-align:center;font-weight:700}
   .qt td.m{text-align:center;font-weight:700;white-space:nowrap}
-  .qt .t{font-weight:800;font-size:10.5px;line-height:1.4;margin-bottom:3px;text-align:right}
-  .qt .sp{font-size:8.5px;line-height:1.45;text-align:right}
+  .qt .t{font-weight:800;font-size:17px;line-height:1.5;margin-bottom:5px;text-align:right}
+  .qt .sp{font-size:15px;line-height:1.65;text-align:right}
   .qt .sp .sl{padding:1px 0;border-top:1px dotted #e0e0e0;unicode-bidi:plaintext}
   .qt .sp .sl:first-child{border-top:0}
   .qt .sp b{font-weight:700;color:#222}
   .qt tr{page-break-inside:avoid}
-  .qt .tot td{font-weight:800;font-size:11px;padding:5px 4px;border:1px solid #bdbdbd}
+  .qt .tot td{font-weight:800;font-size:16px;padding:7px 4px;border:1px solid #bdbdbd}
   .qt .tot .lbl{background:#f1f1f1;text-align:left}
   .qt .tot td.m{color:#ed1c24;background:#fff}
-  .qt .notes{font-size:10px;margin-top:10px;line-height:1.8}
+  .qt .notes{font-size:15px;margin-top:10px;line-height:1.8}
   .qt .notes b{color:#ed1c24}
-  .qt .ft{width:100%;border-collapse:collapse;margin-top:18px;border-top:1.5px solid #ed1c24;font-size:9px;color:#444}
+  .qt .ft{width:100%;border-collapse:collapse;margin-top:18px;border-top:1.5px solid #ed1c24;font-size:11px;color:#444}
   .qt .ft td{padding:6px 4px 0;vertical-align:middle}
   .qt .ft img{height:46px;display:block}`;
   const info = (l: string, v: string) => `<td class="l">${l}</td><td class="val">${v}</td>`;
-  const html = `<div class="qt"><img class="hdr" src="${o}${headerAsset.url}">
+  const html = `<div class="qt" data-quote-layout="true"><img class="hdr" src="${o}${headerAsset.url}">
   <table class="info"><tbody>
   <tr>${info("الأخوة:", esc(cust.name || "..........."))}<td class="gap"></td>${info("رقم العرض:", ltr(no))}</tr>
   <tr>${info("الموقع:", esc(cust.city || "—"))}<td class="gap"></td>${info("التاريخ:", ltr(date))}</tr>
   <tr>${info("الموبايل:", cust.phone ? ltr("+" + cust.phone.replace(/^\+/, "")) : "—")}<td class="gap"></td>${info("العملة:", "الدولار الأمريكي")}</tr>
   </tbody></table>
-  <table class="items"><colgroup><col style="width:22px"><col><col style="width:40px"><col style="width:38px"><col style="width:70px"><col style="width:76px"></colgroup>
+  <table class="items"><colgroup><col style="width:26px"><col><col style="width:45px"><col style="width:44px"><col style="width:88px"><col style="width:96px"></colgroup>
   <thead><tr><th>م</th><th>الصنف والمواصفات</th><th>الوحدة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
   <tbody>${rows}<tr class="tot"><td colspan="5" class="lbl">الإجمالي الكلي</td><td class="m">${ltr(money(total))}</td></tr></tbody></table>
   <table class="ft"><tr><td style="width:56px"><img src="${o}${qrAsset.url}"></td><td style="text-align:center"><span class="ltr">www.actesgroup.com · info@actesgroup.com</span></td><td style="text-align:left;white-space:nowrap">طبع بواسطة: <span class="ltr">ACTES</span> · <span class="ltr">${stamp}</span></td></tr></table></div>`;
-  return { css, html };
+  const layoutScript = `<script>(async()=>{await document.fonts.ready;await Promise.all(Array.from(document.images).map(im=>im.complete?Promise.resolve():new Promise(r=>{im.onload=im.onerror=r})));(${paginateQuoteSheets.toString()})(document.querySelector('.qt'));})()</script>`;
+  return { css, html: html + layoutScript };
 }
 
 export function quoteHtml(
@@ -163,7 +168,7 @@ export async function quotePdfBase64(
   const { vectorFlowPdf } = await import("@/lib/dom-pdf");
   const bytes = await vectorFlowPdf(
     `<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>body{margin:0;background:#fff}${css}</style></head><body>${html}</body></html>`,
-    { width: 760, root: ".qt", breakAt: ".qt tr", mx: 5, my: 6 },
+    { width: 760, root: ".qt", breakAt: ".qt tr", mx: 10, my: 8 },
   );
   let bin = "";
   for (let i = 0; i < bytes.length; i += 0x8000)

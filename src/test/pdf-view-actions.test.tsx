@@ -2,7 +2,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { PdfView } from "@/components/PdfView";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-const fake = vi.hoisted(() => ({ download: vi.fn(), share: vi.fn().mockResolvedValue("shared") }));
+const fake = vi.hoisted(() => ({ download: vi.fn(), share: vi.fn().mockResolvedValue("shared"), send: vi.fn() }));
+vi.mock("@/lib/office-print.functions", () => ({ sendOfficePrint: fake.send }));
 vi.mock("@/lib/file-share", () => ({ downloadBlob: fake.download, shareBlob: fake.share }));
 vi.mock("@/lib/a4-pdf", () => ({ a4PdfBlob: async (blob: Blob) => blob }));
 vi.mock("@tanstack/react-start", async (original) => ({ ...await original<typeof import("@tanstack/react-start")>(), useServerFn: (fn: unknown) => fn }));
@@ -25,34 +26,29 @@ it("downloads the real PDF bytes with the document filename", async () => {
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "تحميل" })); });
   await vi.waitFor(() => expect(fake.download).toHaveBeenCalledWith(blob, "عرض السعر.pdf"));
 });
-it("prints only all document pages, not the chat or surrounding app", async () => {
-  const print = vi.fn();
-  const append = document.body.appendChild.bind(document.body);
-  vi.spyOn(document.body, "appendChild").mockImplementation((node) => {
-    const result = append(node);
-    if (node instanceof HTMLIFrameElement) {
-      node.contentWindow!.print = print;
-      node.contentWindow!.focus = vi.fn();
-      const doc = node.contentDocument!;
-      const create = doc.createElement.bind(doc);
-      vi.spyOn(doc, "createElement").mockImplementation((tag) => {
-        const element = create(tag);
-        if (tag === "img") (element as HTMLImageElement).decode = () => Promise.resolve();
-        return element;
-      });
-    }
-    return result;
-  });
+it("submits the PDF on one click without a choice dialog or duplicate pending request", async () => {
+  let finish!: (value: { message: string }) => void;
+  fake.send.mockReset().mockReturnValue(new Promise((resolve) => { finish = resolve; }));
   await act(async () => { mount(); });
   await vi.waitFor(() => expect(screen.getByRole("button", { name: "طباعة" })).toBeEnabled());
   fireEvent.click(screen.getByRole("button", { name: "طباعة" }));
-  fireEvent.click(screen.getByRole("button", { name: "طباعة من هذا الجهاز" }));
-  await vi.waitFor(() => expect(print).toHaveBeenCalledOnce());
-  const frame = document.querySelector("iframe")!;
-  expect(frame.contentDocument!.body.children).toHaveLength(2);
-  expect(frame.contentDocument!.querySelectorAll("img")).toHaveLength(2);
-  expect(frame.contentDocument!.head.textContent).toContain("@page{size:A4 portrait;");
-  expect(frame.contentDocument!.querySelectorAll(".pdf-print-page")).toHaveLength(2);
+  await vi.waitFor(() => expect(fake.send).toHaveBeenCalledOnce());
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "جارٍ الإرسال…" })).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "جارٍ الإرسال…" }));
+  expect(fake.send).toHaveBeenCalledOnce();
+  const form = fake.send.mock.calls[0]![0].data as FormData;
+  expect((form.get("file") as File).name).toBe("عرض السعر.pdf");
+  await act(async () => { finish({ message: "تم إرسال الملف؛ خروج الورق لم يُؤكّد بعد" }); });
+  await vi.waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("خروج الورق لم يُؤكّد بعد"));
+});
+it("shows a print failure in the viewer without a choices dialog or false success", async () => {
+  fake.send.mockReset().mockRejectedValue(new Error("تعذر إرسال الملف إلى طابعة المكتب"));
+  await act(async () => { mount(); });
+  await vi.waitFor(() => expect(screen.getByRole("button", { name: "طباعة" })).toBeEnabled());
+  fireEvent.click(screen.getByRole("button", { name: "طباعة" }));
+  await vi.waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("تعذر إرسال الملف"));
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 it("shares the PDF file itself using its Arabic filename", async () => {
   await act(async () => { mount(); });

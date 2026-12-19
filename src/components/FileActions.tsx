@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { Download, Share2, Printer } from "lucide-react";
+import { Download, Share2, Printer, Loader2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { sendOfficePrint } from "@/lib/office-print.functions";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { downloadBlob, shareBlob } from "@/lib/file-share";
 import { a4PdfBlob } from "@/lib/a4-pdf";
 
@@ -24,7 +23,13 @@ export function FileActions({
   compact?: boolean;
 }) {
   const [msg, setMsg] = useState<string | null>(null);
-  const [printing, setPrinting] = useState(false);
+  const send = useServerFn(sendOfficePrint);
+  const job = useMutation({ mutationFn: (file: Blob) => {
+    const data = new FormData();
+    data.append("file", file, name);
+    data.append("pw", pw);
+    return send({ data });
+  }, retry: false });
   const [prepared, setPrepared] = useState<{ source: Blob; blob: Blob } | null>(null);
   const [prepareError, setPrepareError] = useState("");
   useEffect(() => {
@@ -58,7 +63,16 @@ export function FileActions({
           <Download className="h-4 w-4" />
           تحميل
         </button>
-        <button type="button" disabled={!ready} onClick={() => setPrinting(true)} className={`${cls} border border-border bg-card text-foreground`}><Printer className="h-4 w-4" />طباعة</button>
+        <button type="button" disabled={!ready || job.isPending} aria-busy={job.isPending} onClick={() => {
+          if (!readyBlob || job.isPending) return;
+          setMsg(null);
+          if (/pdf/i.test(readyBlob.type) || /\.pdf$/i.test(name)) job.mutate(readyBlob);
+          else if (onPrint) onPrint();
+          else printFile(readyBlob, name);
+        }} className={`${cls} border border-border bg-card text-foreground`}>
+          {job.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Printer className="h-4 w-4" />}
+          {job.isPending ? "جارٍ الإرسال…" : "طباعة"}
+        </button>
         <button
           type="button"
           disabled={!ready}
@@ -73,7 +87,9 @@ export function FileActions({
           مشاركة
         </button>
       </div>
-      {printing && readyBlob && <PrintChoices blob={readyBlob} name={name} pw={pw} onPrint={onPrint} onClose={() => setPrinting(false)} />}
+      {job.isPending && <p role="status" className="text-center text-xs">جارٍ إرسال الملف إلى طابعة المكتب…</p>}
+      {job.data && !job.isPending && <p role="status" className="text-center text-xs">{job.data.message}</p>}
+      {job.error && <p role="alert" className="text-center text-xs text-destructive">{job.error instanceof Error ? job.error.message : "تعذر إرسال الملف إلى طابعة المكتب"}</p>}
       {error || prepareError ? (
         <p className="text-center text-xs font-semibold text-destructive">{error || prepareError}</p>
       ) : !ready ? (
@@ -83,27 +99,6 @@ export function FileActions({
       )}
     </div>
   );
-}
-
-function PrintChoices({ blob, name, pw, onPrint, onClose }: { blob: Blob; name: string; pw: string; onPrint?: (() => void) | undefined; onClose: () => void }) {
-  const send = useServerFn(sendOfficePrint);
-  const job = useMutation({ mutationFn: () => {
-    const data = new FormData();
-    data.append("file", blob, name);
-    data.append("pw", pw);
-    return send({ data });
-  }, retry: false });
-  return <Dialog open onOpenChange={(open) => { if (!open && !job.isPending) onClose(); }}>
-    <DialogContent dir="rtl" className="max-w-sm">
-      <DialogTitle>طباعة الملف</DialogTitle>
-      <p className="truncate text-sm text-muted-foreground">{name}</p>
-      <button type="button" disabled={job.isPending || job.isSuccess || !(/pdf/i.test(blob.type) || /\.pdf$/i.test(name))} onClick={() => job.mutate()} className="rounded-lg bg-primary p-3 font-semibold text-primary-foreground disabled:opacity-50">{job.isPending ? "جارٍ الإرسال إلى طابعة المكتب…" : "طباعة إلى طابعة المكتب"}</button>
-      <p className="text-xs text-muted-foreground">إرسال PDF إلى طابعة أكتس عبر الإنترنت. متاح للفريق والعملاء ذوي رابط موثّق.</p>
-      <button type="button" disabled={job.isPending} onClick={() => { onClose(); if (onPrint) onPrint(); else printFile(blob, name); }} className="rounded-lg border border-border p-3 font-semibold">طباعة من هذا الجهاز</button>
-      {job.data && <p role="status" className="text-sm">{job.data.message}</p>}
-      {job.error && <p role="alert" className="text-sm text-destructive">{job.error instanceof Error ? job.error.message : "تعذر إرسال الملف"}</p>}
-    </DialogContent>
-  </Dialog>;
 }
 
 function printFile(blob: Blob, name: string) {

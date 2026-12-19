@@ -256,7 +256,7 @@ export function CatalogAssistant({
         let bytes: Uint8Array;
         if (prep.layout === "flow") {
           const { vectorFlowPdf } = await import("@/lib/dom-pdf");
-          bytes = await vectorFlowPdf(prep.html, { width: 760, root: ".qt", breakAt: ".qt tr", mx: 5, my: 6 });
+          bytes = await vectorFlowPdf(prep.html, { width: 760, root: ".qt", breakAt: ".qt tr", mx: 10, my: 8 });
         } else {
           const { htmlPagesToPdf } = await import("@/lib/html-pdf");
           bytes = await htmlPagesToPdf(prep.html);

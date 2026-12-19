@@ -35,3 +35,9 @@
 - [x] Standardize generated SLD pages and supplier PDFs to A4 while preserving content and orientation.
 - [x] Use A4 for local printing and the same prepared file for download, sharing and office printing, including assistant-card downloads.
 - [x] Check PDF page dimensions and the live catalog viewer: HiTHIUM downloaded as two A4 pages; mixed-size and rotated pages preserve all text; local print uses A4 sheets. Physical paper output still waits on the owner.
+
+# Quote layout and one-click printing
+- [ ] Larger consistent quote text, panels and batteries on the full first A4 page, balanced later pages.
+- [ ] Print directly from the toolbar with pending/error feedback and no choices dialog; keep access checks.
+- [ ] Verify quote layout and one-click printing in tests and the browser.
+- [ ] Remove Epson cover sheet: waiting for owner to disable both sender information and email body in Epson Connect.
