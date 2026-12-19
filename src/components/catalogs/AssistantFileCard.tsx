@@ -20,7 +20,7 @@ export function AssistantFileCard({ file, onOpen }: { file: AssistantFile; onOpe
         if (!response.ok) throw new Error("تعذر جلب الملف");
         blob = await response.blob();
       }
-      const a4 = await a4PdfBlob(blob);
+      const a4 = file.media_type === "pdf" ? await a4PdfBlob(blob) : blob;
       if (share) await shareBlob(a4, `${file.title}.pdf`);
       else downloadBlob(a4, `${file.title}.pdf`);
     } catch {
