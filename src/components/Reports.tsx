@@ -330,7 +330,7 @@ export function Reports({
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <PdfView url={preview.url} />
+            <PdfView url={preview.url} filename={`${preview.title}.pdf`} pw={pw} />
             <div className="grid grid-cols-2 gap-2 border-t p-2">
               <button
                 disabled={!preview.pending || busy === preview.id}

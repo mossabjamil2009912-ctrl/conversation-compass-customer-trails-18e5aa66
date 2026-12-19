@@ -1,18 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
-import { Download, ExternalLink, Printer, RotateCw, ZoomIn, ZoomOut } from "lucide-react";
-import { downloadBlob } from "@/lib/file-share";
+import { ExternalLink, RotateCw, ZoomIn, ZoomOut } from "lucide-react";
+import { FileActions } from "@/components/FileActions";
 import { usePinchZoom } from "@/lib/use-pinch-zoom";
 import { catalogPdfUrl } from "@/lib/catalog-source";
 
 // Renders every PDF page as a sharp image so phones show it inline.
 // Wide pages (like the SLD) turn sideways on portrait phones to fill the screen; zoom stays crisp.
-export function PdfView({ url, autoRotate = true, filename = "document.pdf" }: { url: string; autoRotate?: boolean; filename?: string }) {
+export function PdfView({ url, autoRotate = true, filename = "document.pdf", pw = "" }: { url: string; autoRotate?: boolean; filename?: string; pw?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [err, setErr] = useState("");
   const [ready, setReady] = useState(false);
-  const [downloading, setDownloading] = useState(false);
+  const [file, setFile] = useState<{ url: string; blob: Blob } | null>(null);
   const [actionError, setActionError] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    setActionError("");
+    void fetch(catalogPdfUrl(url), { signal: controller.signal }).then(async (response) => {
+      if (!response.ok) throw new Error("تعذر تحميل الملف");
+      const blob = await response.blob();
+      if (!controller.signal.aborted) setFile({ url, blob: blob.type === "application/pdf" ? blob : new Blob([blob], { type: "application/pdf" }) });
+    }).catch(() => { if (!controller.signal.aborted) setActionError("تعذر تحميل الملف؛ حاول إعادة فتحه"); });
+    return () => controller.abort();
+  }, [url]);
   const [rotate, setRotate] = useState<boolean | null>(autoRotate ? null : false);
   const { scroller, zoom, zoomAt } = usePinchZoom({ min: 1, max: 5, initial: 1 });
   // Zoom level the pages were last drawn for; redrawn sharp shortly after zooming stops.
@@ -95,17 +105,6 @@ export function PdfView({ url, autoRotate = true, filename = "document.pdf" }: {
   }, [url, rotate, sharpZoom, autoRotate]);
   const btn =
     "flex h-9 w-9 items-center justify-center rounded-full bg-card text-foreground shadow border border-border";
-  const download = async () => {
-    setDownloading(true);
-    setActionError("");
-    try {
-      const response = await fetch(catalogPdfUrl(url));
-      if (!response.ok) throw new Error("تعذر تحميل الملف؛ حاول مجدداً");
-      downloadBlob(await response.blob(), filename);
-    } catch {
-      setActionError("تعذر تحميل الملف؛ حاول مجدداً");
-    } finally { setDownloading(false); }
-  };
   const print = () => {
     const pages = box.current?.querySelectorAll("canvas");
     if (!pages?.length || !ready) return;
@@ -139,8 +138,7 @@ export function PdfView({ url, autoRotate = true, filename = "document.pdf" }: {
       style={{ touchAction: "pan-x pan-y" }}
     >
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-xl bg-muted p-2" dir="rtl">
-        <button type="button" onClick={() => void download()} disabled={downloading} className="flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm disabled:opacity-50"><Download className="h-4 w-4" />{downloading ? "جارٍ التحميل…" : "تحميل"}</button>
-        <button type="button" onClick={print} disabled={!ready} className="flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm disabled:opacity-50"><Printer className="h-4 w-4" />طباعة</button>
+        <FileActions blob={file?.url === url ? file.blob : null} name={filename} pw={pw} onPrint={ready ? print : undefined} compact />
         <a href={catalogPdfUrl(url)} target="_blank" rel="noopener noreferrer" aria-label="فتح في نافذة جديدة" className={btn}><ExternalLink className="h-4 w-4" /></a>
         <button type="button" aria-label="تصغير" className={btn} onClick={() => zoomAt(zoom - 0.5)}>
           <ZoomOut className="h-4 w-4" />

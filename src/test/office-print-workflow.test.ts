@@ -9,7 +9,7 @@ describe("office print workflow", () => {
   it("requires header authentication before accepting a print file", () => {
     const webhook = workflow.nodes.find((node) => node.type === "n8n-nodes-base.webhook");
     expect(webhook?.parameters.authentication).toBe("headerAuth");
-    expect(webhook?.credentials?.httpHeaderAuth.id).toBe("h20ezMRdl1dibtGL");
+    expect(webhook?.credentials?.httpHeaderAuth?.id).toBe("h20ezMRdl1dibtGL");
   });
   it("rejects non-PDF and oversized input without fetching a caller-supplied URL", async () => {
     const node = workflow.nodes.find((entry) => entry.name === "التحقق من PDF");

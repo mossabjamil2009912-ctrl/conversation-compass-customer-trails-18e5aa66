@@ -740,7 +740,7 @@ export function QuoteBuilder({
       const { css, html } = await quoteDoc(num, cust, src, qNotes);
       const doc = `<!doctype html><html dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=760"><style>body{margin:0;background:#fff;padding:6mm 0}${css}</style></head><body>${html}<style>body{touch-action:pan-x pan-y}.zb{position:fixed;bottom:10px;left:10px;display:flex;gap:6px;z-index:9}.zb button{width:38px;height:38px;border-radius:50%;border:0;background:#1f1f21;color:#fff;font:bold 18px sans-serif;opacity:.85}@media print{.zb{display:none}}</style><div class="zb"><button data-z="in">+</button><button data-z="out">−</button><button data-z="fit">⤢</button></div><script>(function(){var q=document.querySelector(".qt"),s=1,b=1;function fit(){q.style.zoom="";var r=document.documentElement.clientWidth/q.offsetWidth;b=r<1?r:1}function ap(){s=Math.min(5,Math.max(1,s));q.style.zoom=String(b*s)}function f(){fit();ap()}f();addEventListener("resize",f);document.querySelector(".zb").addEventListener("click",function(e){var z=e.target.getAttribute("data-z");if(z==="in")s*=1.25;else if(z==="out")s/=1.25;else if(z==="fit")s=1;ap()});var d0=0,s0=1;function dist(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}addEventListener("touchstart",function(e){if(e.touches.length===2){d0=dist(e.touches);s0=s}},{passive:true});addEventListener("touchmove",function(e){if(e.touches.length===2&&d0){e.preventDefault();s=s0*dist(e.touches)/d0;ap()}},{passive:false});addEventListener("touchend",function(e){if(e.touches.length<2)d0=0})})()</script></body></html>`;
       setPreview({ url, name: `عرض سعر ${num} - ${cust.name || "عميل"}.pdf`, html: doc });
-      if (userMode) {
+      {
         setPreviewPdf(null);
         setPreviewErr(null);
         quotePdfBase64(num, cust, src, qNotes)
@@ -3302,36 +3302,7 @@ export function QuoteBuilder({
                       srcDoc={preview.html}
                       className="min-h-0 w-full flex-1 bg-background"
                     />
-                    {userMode ? (
-                      <FileActions blob={previewPdf} name={preview.name} error={previewErr} />
-                    ) : (
-                      <div className="grid grid-cols-3 gap-2 border-t p-2">
-                        <button
-                          onClick={download}
-                          className="flex items-center justify-center gap-1 rounded-md bg-primary py-2 text-sm font-bold text-primary-foreground"
-                        >
-                          <Download className="h-4 w-4" />
-                          حفظ PDF
-                        </button>
-                        <button
-                          onClick={printIt}
-                          className="flex items-center justify-center gap-1 rounded-md bg-muted py-2 text-sm font-bold"
-                        >
-                          <Printer className="h-4 w-4" />
-                          طباعة
-                        </button>
-                        <button
-                          onClick={() => {
-                            setPreview(null);
-                            setShare(true);
-                          }}
-                          className="flex items-center justify-center gap-1 rounded-md bg-ink py-2 text-sm font-bold text-ink-foreground"
-                        >
-                          <Share2 className="h-4 w-4" />
-                          إرسال
-                        </button>
-                      </div>
-                    )}
+                    <FileActions blob={previewPdf} name={preview.name} error={previewErr} pw={pw} onPrint={printIt} />
                   </div>
                 </div>
               )}

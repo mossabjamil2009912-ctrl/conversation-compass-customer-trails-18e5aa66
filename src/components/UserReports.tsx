@@ -713,12 +713,12 @@ export function UserReports({
             </div>
             <div className="flex min-h-0 w-full flex-1 flex-col bg-background">
               {view.url ? (
-                <PdfView url={view.url} autoRotate={!view.isSld} />
+                <PdfView url={view.url} autoRotate={!view.isSld} filename={view.file} pw={pw} />
               ) : (
                 <HtmlZoomView title={view.title} html={view.html ?? ""} />
               )}
             </div>
-            <FileActions blob={view.pdf} name={view.file} error={view.pdfErr} />
+            {!view.url && <FileActions blob={view.pdf} name={view.file} error={view.pdfErr} pw={pw} />}
           </div>
         </div>
       )}

@@ -3,8 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { prepareCustomerDocument, finishCustomerDocument, downloadCustomerDocument } from "@/lib/customer-documents.functions";
-import { DOCUMENT_KINDS, DOCUMENT_LABELS, documentConfirmation, documentFilename, type DocumentKind } from "@/lib/customer-documents";
-import { downloadBlob } from "@/lib/file-share";
+import { DOCUMENT_KINDS, DOCUMENT_LABELS, documentFilename, type DocumentKind } from "@/lib/customer-documents";
 import { useBackLayer } from "@/lib/use-back-layer";
 import { PdfView } from "@/components/PdfView";
 export function CustomerDocumentActions({ pw,hasSpec,ensureQuote,name,daily,loads }: {
@@ -40,7 +39,7 @@ export function CustomerDocumentActions({ pw,hasSpec,ensureQuote,name,daily,load
   useBackLayer(open!==null,close);
   return <>
     {DOCUMENT_KINDS.filter((kind)=>hasSpec || ["quote","catalogs"].includes(kind)).map((kind)=><button key={kind} type="button" className="rounded-xl border px-3 py-3 text-sm font-bold" onClick={()=>{request.reset();setOpen(kind);if(["quote","catalogs"].includes(kind) || customerName.trim().length >= 2) request.mutate(kind);}}>{DOCUMENT_LABELS[kind]}</button>)}
-    {open && <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-2 sm:p-6"><section role="dialog" aria-modal="true" aria-label={DOCUMENT_LABELS[open]} dir="rtl" className={`flex w-full flex-col overflow-hidden rounded-xl bg-card text-center shadow-xl ${["quote","catalogs"].includes(open) ? "h-[95dvh] max-w-6xl" : "max-h-[90dvh] max-w-md gap-4 p-5"}`}>
+    {open && <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-2 sm:p-6"><section role="dialog" aria-modal="true" aria-label={DOCUMENT_LABELS[open]} dir="rtl" className={`flex w-full flex-col overflow-hidden rounded-xl bg-card text-center shadow-xl h-[95dvh] max-w-6xl`}>
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border p-3"><h2 className="text-base font-bold">{DOCUMENT_LABELS[open]}</h2><button type="button" onClick={close} disabled={request.isPending} className="rounded-lg border px-3 py-2 text-sm disabled:opacity-50">إغلاق</button></div>
       {!request.isPending && !request.data && !request.error && <form className="flex flex-col gap-3" onSubmit={(e)=>{e.preventDefault();if(customerName.trim().length >= 2) request.mutate(open);}}>
         <label className="text-sm">اسم العميل<input aria-label="اسم العميل" autoFocus required minLength={2} maxLength={120} value={customerName} onChange={(e)=>setCustomerName(e.target.value)} className="mt-2 h-12 w-full rounded-xl border bg-background px-3 text-center" /></label>
@@ -49,13 +48,8 @@ export function CustomerDocumentActions({ pw,hasSpec,ensureQuote,name,daily,load
       {request.isPending && <p role="status">جارٍ تجهيز الملف من عرض السعر الخاص بك…</p>}
       {request.error && <p role="alert" className="text-sm text-destructive">{request.error instanceof Error?request.error.message:"تعذر تجهيز الملف؛ حاول مجدداً"}</p>}
       {request.data && <>
-        {["quote","catalogs"].includes(open) ? <div className="flex min-h-0 flex-1 flex-col"><PdfView url={request.data.url} autoRotate={false} filename={documentFilename(open)} /></div> : <>
-          <p className="text-sm leading-7">الملف جاهز. أكّد الطلب من رقمك على واتساب ليصلك خلال دقائق.</p>
-          <p className="text-sm leading-7">رسالة التأكيد: {documentConfirmation(open)}</p>
-        </>}
-        {!["quote","catalogs"].includes(open) && <><a href={request.data.link} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-xl bg-primary px-3 py-3 text-sm font-bold text-primary-foreground">تأكيد الطلب على واتساب</a>
-        <a href={request.data.url} onClick={(e)=>{e.preventDefault();downloadBlob(request.data!.blob,documentFilename(open));}} className="shrink-0 rounded-xl border px-3 py-3 text-sm font-bold">تحميل PDF الآن</a>
-        {request.data.status!=="prepared" && <p className="text-xs text-muted-foreground">طلب هذا الملف مسجل بالفعل؛ لن يكرر البوت إرساله.</p>}</>}
+        <div className="flex min-h-0 flex-1 flex-col"><PdfView url={request.data.url} autoRotate={false} filename={documentFilename(open)} pw={pw} /></div>
+
       </>}
     </section></div>}
   </>;
