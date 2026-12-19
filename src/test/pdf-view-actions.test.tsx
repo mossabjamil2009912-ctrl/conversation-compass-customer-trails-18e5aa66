@@ -7,7 +7,6 @@ vi.mock("@/lib/office-print.functions", () => ({ sendOfficePrint: fake.send }));
 vi.mock("@/lib/file-share", () => ({ downloadBlob: fake.download, shareBlob: fake.share }));
 vi.mock("@/lib/a4-pdf", () => ({ a4PdfBlob: async (blob: Blob) => blob }));
 vi.mock("@tanstack/react-start", async (original) => ({ ...await original<typeof import("@tanstack/react-start")>(), useServerFn: (fn: unknown) => fn }));
-vi.mock("@/lib/use-pinch-zoom", () => ({ usePinchZoom: () => ({ scroller: { current: null }, zoom: 1, zoomAt: vi.fn() }) }));
 vi.mock("pdfjs-dist", () => ({ GlobalWorkerOptions: {}, getDocument: () => ({ promise: Promise.resolve({ numPages: 2, getPage: async () => ({ getViewport: () => ({ width: 600, height: 800 }), render: () => ({ promise: Promise.resolve() }) }) }) }) }));
 vi.mock("pdfjs-dist/build/pdf.worker.min.mjs?url", () => ({ default: "/worker.js" }));
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); fake.download.mockClear(); fake.share.mockClear(); document.querySelectorAll('iframe').forEach((f) => f.remove()); });
@@ -54,4 +53,18 @@ it("shares the PDF file itself using its Arabic filename", async () => {
   await act(async () => { mount(); });
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "مشاركة" })); });
   expect(fake.share).toHaveBeenCalledWith(expect.any(Blob), "عرض السعر.pdf");
+});
+it("shrinks below the opening size to 40%, then enlarges again", async () => {
+  const view = await act(async () => mount());
+  const pages = view.container.querySelector('canvas')!.parentElement!;
+  expect(pages.style.width).toBe("100%");
+  fireEvent.click(screen.getByRole("button", { name: "تصغير" }));
+  expect(pages.style.width).toBe("50%");
+  expect(pages.style.marginInline).toBe("auto");
+  fireEvent.click(screen.getByRole("button", { name: "تصغير" }));
+  expect(pages.style.width).toBe("40%");
+  fireEvent.click(screen.getByRole("button", { name: "تصغير" }));
+  expect(pages.style.width).toBe("40%");
+  fireEvent.click(screen.getByRole("button", { name: "تكبير" }));
+  expect(pages.style.width).toBe("90%");
 });
