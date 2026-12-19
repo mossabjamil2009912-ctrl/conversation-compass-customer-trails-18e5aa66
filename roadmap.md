@@ -26,6 +26,6 @@
 # Office printing via n8n
 - [x] Verify the existing n8n connection and discover current credentials; no SMTP account is configured.
 - [x] Prepare an inactive PDF-only workflow with authenticated input and a fixed Epson recipient.
-- [ ] Connect the actual actes.tech mailbox: waiting for the email address and SMTP credential entered securely in n8n.
+- [ ] Connect Sufiyangamilali77@gmail.com: waiting for the Gmail SMTP credential entered securely in n8n.
 - [ ] Activate the workflow and wire the app's quote/catalog print controls: waiting for working SMTP delivery.
 - [ ] Verify email delivery and physical printer output: waiting for mailbox setup and the owner's printer confirmation.

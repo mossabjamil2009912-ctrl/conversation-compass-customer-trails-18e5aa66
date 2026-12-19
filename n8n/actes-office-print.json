@@ -1,5 +1,5 @@
 {
-  "name": "ACTES — طباعة المكتب (بانتظار ربط بريد actes.tech)",
+  "name": "ACTES — طباعة المكتب (بانتظار ربط Gmail)",
   "nodes": [
     {
       "id": "office-print-webhook",
@@ -50,7 +50,7 @@
         0
       ],
       "parameters": {
-        "fromEmail": "",
+        "fromEmail": "Sufiyangamilali77@gmail.com",
         "toEmail": "enm27148t0prc6@print.epsonconnect.com",
         "subject": "ACTES document",
         "emailFormat": "text",
