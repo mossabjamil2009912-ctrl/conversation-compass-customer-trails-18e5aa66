@@ -60,4 +60,4 @@
 - [ ] Live WhatsApp legacy rules: bundled workflow updated; active external workflow still needs an approved update/publication before relying on model conditions there.
 
 # Document fullscreen
-- [ ] Add fullscreen and return controls to PDF and HTML viewers; verify zoom remains available and returning preserves the document.
+- [x] Add fullscreen and return controls to PDF and HTML viewers; nine targeted tests pass. Browser checks at 426px and 1280px cover native fullscreen, return, X, rejected-native fallback and Escape, preserving the zoom and document.
