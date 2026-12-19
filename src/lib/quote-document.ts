@@ -1,8 +1,7 @@
 import type { Line } from "./quote-calculations";
 import { documentCategory } from "./customer-documents";
 import { paginateQuoteSheets } from "./quote-layout";
-import headerAsset from "../../public/quote-header.jpg.local.json";
-import qrAsset from "../../public/quote-qr.jpg.local.json";
+import artwork from "./quote-artwork.json";
 import arabicAsset from "../../public/fonts/cairo-ar.woff2.local.json";
 import latinAsset from "../../public/fonts/cairo-la.woff2.local.json";
 const esc = (s: string) =>
@@ -25,7 +24,6 @@ export function quoteBody(
   origin?: string,
 ) {
   const total = lines.reduce((s, l) => s + l.price * l.qty, 0);
-  const o = origin ?? location.origin;
   const d = new Date();
   const p2 = (n: number) => String(n).padStart(2, "0");
   const date = `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()}`;
@@ -81,7 +79,7 @@ export function quoteBody(
   .qt .ft td{padding:6px 4px 0;vertical-align:middle}
   .qt .ft img{height:46px;display:block}`;
   const info = (l: string, v: string) => `<td class="l">${l}</td><td class="val">${v}</td>`;
-  const html = `<div class="qt" data-quote-layout="true"><img class="hdr" width="1800" height="342" src="${o}${headerAsset.url}">
+  const html = `<div class="qt" data-quote-layout="true"><img class="hdr" width="1800" height="342" src="${artwork.header}">
   <table class="info"><tbody>
   <tr>${info("الأخوة:", esc(cust.name || "..........."))}<td class="gap"></td>${info("رقم العرض:", ltr(no))}</tr>
   <tr>${info("الموقع:", esc(cust.city || "—"))}<td class="gap"></td>${info("التاريخ:", ltr(date))}</tr>
@@ -90,7 +88,7 @@ export function quoteBody(
   <table class="items"><colgroup><col style="width:26px"><col><col style="width:48px"><col style="width:48px"><col style="width:80px"><col style="width:88px"></colgroup>
   <thead><tr><th>م</th><th>الصنف والمواصفات</th><th>الوحدة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
   <tbody>${rows}<tr class="tot"><td colspan="5" class="lbl">الإجمالي الكلي</td><td class="m">${ltr(money(total))}</td></tr></tbody></table>
-  <table class="ft"><tr><td style="width:56px"><img src="${o}${qrAsset.url}"></td><td style="text-align:center"><span class="ltr">www.actesgroup.com · info@actesgroup.com</span></td><td style="text-align:left;white-space:nowrap">طبع بواسطة: <span class="ltr">ACTES</span> · <span class="ltr">${stamp}</span></td></tr></table></div>`;
+  <table class="ft"><tr><td style="width:56px"><img src="${artwork.qr}"></td><td style="text-align:center"><span class="ltr">www.actesgroup.com · info@actesgroup.com</span></td><td style="text-align:left;white-space:nowrap">طبع بواسطة: <span class="ltr">ACTES</span> · <span class="ltr">${stamp}</span></td></tr></table></div>`;
   const layoutScript = `<script>(async()=>{await document.fonts.ready;await Promise.all(Array.from(document.images).map(im=>im.complete?Promise.resolve():new Promise(r=>{im.onload=im.onerror=r})));(${paginateQuoteSheets.toString()})(document.querySelector('.qt'));})()</script>`;
   return { css, html: html + layoutScript };
 }
@@ -121,24 +119,19 @@ function quoteAssets() {
   if (!assetCache)
     assetCache = (async () => {
       const o = location.origin;
-      const [ar, la, hdr, qr] = (await Promise.all(
+      const [ar, la] = (await Promise.all(
         [
           `${o}${arabicAsset.url}`,
           `${o}${latinAsset.url}`,
-          `${o}${headerAsset.url}`,
-          `${o}${qrAsset.url}`,
         ].map(toDataUrl),
-      )) as [string, string, string, string];
+      )) as [string, string];
       const ff = (src: string, range: string) =>
         `@font-face{font-family:Cairo;font-weight:200 1000;font-style:normal;src:url(${src}) format('woff2');unicode-range:${range}}`;
       return {
         fontCss:
           ff(ar, "U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC") +
           ff(la, "U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2212"),
-        imgs: {
-          [`${o}${headerAsset.url}`]: hdr,
-          [`${o}${qrAsset.url}`]: qr,
-        } as Record<string, string>,
+        imgs: {} as Record<string, string>,
       };
     })().catch((e) => {
       assetCache = null;
