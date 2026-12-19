@@ -40,7 +40,7 @@ describe("A4 document standard", () => {
     vi.stubGlobal("Blob", NodeBlob);
     const blob = await a4PdfBlob(new Blob([await make([[612, 792]]) as BlobPart], { type: "application/pdf" }));
     expect(blob.type).toBe("application/pdf");
-    const doc = await PDFDocument.load(await blob.arrayBuffer());
+    const doc = await PDFDocument.load(new Uint8Array(await blob.arrayBuffer()));
     expect(doc.getPage(0).getSize()).toEqual({ width: A4_WIDTH, height: A4_HEIGHT });
   });
 });
