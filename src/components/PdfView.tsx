@@ -4,6 +4,7 @@ import { ExternalLink, RotateCw, ZoomIn, ZoomOut } from "lucide-react";
 import { FileActions } from "@/components/FileActions";
 import { usePinchZoom } from "@/lib/use-pinch-zoom";
 import { catalogPdfUrl } from "@/lib/catalog-source";
+import { a4PdfBlob } from "@/lib/a4-pdf";
 
 // Renders every PDF page as a sharp image so phones show it inline.
 // Wide pages (like the SLD) turn sideways on portrait phones to fill the screen; zoom stays crisp.
@@ -12,17 +13,24 @@ export function PdfView({ url, autoRotate = true, filename = "document.pdf", pw 
   const [err, setErr] = useState("");
   const [ready, setReady] = useState(false);
   const [file, setFile] = useState<{ url: string; blob: Blob } | null>(null);
+  const [openUrl, setOpenUrl] = useState<{ source: Blob; url: string } | null>(null);
   const [actionError, setActionError] = useState("");
   useEffect(() => {
     const controller = new AbortController();
     setActionError("");
     void fetch(catalogPdfUrl(url), { signal: controller.signal }).then(async (response) => {
       if (!response.ok) throw new Error("تعذر تحميل الملف");
-      const blob = await response.blob();
-      if (!controller.signal.aborted) setFile({ url, blob: blob.type === "application/pdf" ? blob : new Blob([blob], { type: "application/pdf" }) });
+      const blob = await a4PdfBlob(await response.blob());
+      if (!controller.signal.aborted) setFile({ url, blob });
     }).catch(() => { if (!controller.signal.aborted) setActionError("تعذر تحميل الملف؛ حاول إعادة فتحه"); });
     return () => controller.abort();
   }, [url]);
+  useEffect(() => {
+    if (!file) return;
+    const preparedUrl = URL.createObjectURL(file.blob);
+    setOpenUrl({ source: file.blob, url: preparedUrl });
+    return () => URL.revokeObjectURL(preparedUrl);
+  }, [file]);
   const [rotate, setRotate] = useState<boolean | null>(autoRotate ? null : false);
   const { scroller, zoom, zoomAt } = usePinchZoom({ min: 1, max: 5, initial: 1 });
   // Zoom level the pages were last drawn for; redrawn sharp shortly after zooming stops.
@@ -36,6 +44,7 @@ export function PdfView({ url, autoRotate = true, filename = "document.pdf", pw 
     let dead = false;
     setErr("");
     setReady(false);
+    if (file?.url !== url) return;
     (async () => {
       try {
         // Load the file once per url; rotating or re-rendering reuses it.
@@ -47,7 +56,7 @@ export function PdfView({ url, autoRotate = true, filename = "document.pdf", pw 
               const worker = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
               pdfjs.GlobalWorkerOptions.workerSrc = worker;
               return pdfjs.getDocument({
-                url: catalogPdfUrl(url),
+                data: new Uint8Array(await file.blob.arrayBuffer()),
                 standardFontDataUrl: "/pdf-fonts/",
                 useSystemFonts: false,
                 disableFontFace: true,
@@ -102,7 +111,7 @@ export function PdfView({ url, autoRotate = true, filename = "document.pdf", pw 
     return () => {
       dead = true;
     };
-  }, [url, rotate, sharpZoom, autoRotate]);
+  }, [url, file, rotate, sharpZoom, autoRotate]);
   const btn =
     "flex h-9 w-9 items-center justify-center rounded-full bg-card text-foreground shadow border border-border";
   const print = () => {
@@ -117,12 +126,16 @@ export function PdfView({ url, autoRotate = true, filename = "document.pdf", pw 
     if (!doc || !win) { frame.remove(); return; }
     doc.title = filename;
     const style = doc.createElement("style");
-    style.textContent = "@page{size:auto;margin:0}body{margin:0}img{display:block;width:100%;height:auto;break-after:page}img:last-child{break-after:auto}";
+    const landscape = pages[0]!.width > pages[0]!.height;
+    style.textContent = `@page{size:A4 ${landscape ? "landscape" : "portrait"};margin:5mm}@page a4portrait{size:A4 portrait;margin:5mm}@page a4landscape{size:A4 landscape;margin:5mm}body{margin:0}.pdf-print-page{display:flex;align-items:center;justify-content:center;break-after:page;break-inside:avoid}.pdf-print-portrait{page:a4portrait;width:200mm;height:287mm}.pdf-print-landscape{page:a4landscape;width:287mm;height:200mm}.pdf-print-page:last-child{break-after:auto}img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}`;
     doc.head.appendChild(style);
     const images = Array.from(pages, (page) => {
       const image = doc.createElement("img");
       image.src = page.toDataURL("image/png");
-      doc.body.appendChild(image);
+      const sheet = doc.createElement("div");
+      sheet.className = `pdf-print-page pdf-print-${page.width > page.height ? "landscape" : "portrait"}`;
+      sheet.appendChild(image);
+      doc.body.appendChild(sheet);
       return image;
     });
     win.addEventListener("afterprint", () => frame.remove(), { once: true });
@@ -139,7 +152,7 @@ export function PdfView({ url, autoRotate = true, filename = "document.pdf", pw 
     >
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-xl bg-muted p-2" dir="rtl">
         <FileActions blob={file?.url === url ? file.blob : null} name={filename} pw={pw} onPrint={ready ? print : undefined} compact />
-        <a href={catalogPdfUrl(url)} target="_blank" rel="noopener noreferrer" aria-label="فتح في نافذة جديدة" className={btn}><ExternalLink className="h-4 w-4" /></a>
+        {file?.url === url && openUrl?.source === file.blob && <a href={openUrl.url} target="_blank" rel="noopener noreferrer" aria-label="فتح في نافذة جديدة" className={btn}><ExternalLink className="h-4 w-4" /></a>}
         <button type="button" aria-label="تصغير" className={btn} onClick={() => zoomAt(zoom - 0.5)}>
           <ZoomOut className="h-4 w-4" />
         </button>

@@ -30,3 +30,8 @@
 - [x] Activate the workflow; SMTP accepted the test email.
 - [x] Wire unified Download, Print and Share across quote, catalog and report viewers; HiTHIUM browser checks cover download, sharing, local print and unsigned office-print rejection. Submission safety tests pass.
 - [ ] Physical printer output: waiting for the owner's confirmation; email submission is not proof of paper output.
+
+# A4 document standard
+- [x] Standardize generated SLD pages and supplier PDFs to A4 while preserving content and orientation.
+- [x] Use A4 for local printing and the same prepared file for download, sharing and office printing, including assistant-card downloads.
+- [x] Check PDF page dimensions and the live catalog viewer: HiTHIUM downloaded as two A4 pages; mixed-size and rotated pages preserve all text; local print uses A4 sheets. Physical paper output still waits on the owner.

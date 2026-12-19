@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Download, Share2, Printer } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { sendOfficePrint } from "@/lib/office-print.functions";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { downloadBlob, shareBlob } from "@/lib/file-share";
+import { a4PdfBlob } from "@/lib/a4-pdf";
 
 /** Shared file controls for every document viewer. */
 export function FileActions({
@@ -24,7 +25,20 @@ export function FileActions({
 }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [printing, setPrinting] = useState(false);
-  const ready = !!blob;
+  const [prepared, setPrepared] = useState<{ source: Blob; blob: Blob } | null>(null);
+  const [prepareError, setPrepareError] = useState("");
+  useEffect(() => {
+    let dead = false;
+    setPrepareError("");
+    if (blob) {
+      const result = /pdf/i.test(blob.type) || /\.pdf$/i.test(name) ? a4PdfBlob(blob) : Promise.resolve(blob);
+      void result.then((file) => { if (!dead) setPrepared({ source: blob, blob: file }); })
+        .catch(() => { if (!dead) setPrepareError("تعذر تجهيز الملف على مقاس A4؛ حاول إعادة فتحه"); });
+    }
+    return () => { dead = true; };
+  }, [blob, name]);
+  const readyBlob = prepared && prepared.source === blob ? prepared.blob : null;
+  const ready = !!readyBlob;
   const cls =
     "flex flex-1 items-center justify-center gap-1 rounded-md py-2.5 text-sm font-bold disabled:opacity-50";
   return (
@@ -34,8 +48,8 @@ export function FileActions({
           type="button"
           disabled={!ready}
           onClick={() => {
-            if (blob) {
-              downloadBlob(blob, name);
+            if (readyBlob) {
+              downloadBlob(readyBlob, name);
               setMsg(null);
             }
           }}
@@ -49,8 +63,8 @@ export function FileActions({
           type="button"
           disabled={!ready}
           onClick={async () => {
-            if (!blob) return;
-            const r = await shareBlob(blob, name);
+            if (!readyBlob) return;
+            const r = await shareBlob(readyBlob, name);
             setMsg(r === "downloaded" ? "تم تحميل الملف — أرفقه في التطبيق الذي تريده" : null);
           }}
           className={`${cls} bg-ink text-ink-foreground`}
@@ -59,9 +73,9 @@ export function FileActions({
           مشاركة
         </button>
       </div>
-      {printing && blob && <PrintChoices blob={blob} name={name} pw={pw} onPrint={onPrint} onClose={() => setPrinting(false)} />}
-      {error ? (
-        <p className="text-center text-xs font-semibold text-destructive">{error}</p>
+      {printing && readyBlob && <PrintChoices blob={readyBlob} name={name} pw={pw} onPrint={onPrint} onClose={() => setPrinting(false)} />}
+      {error || prepareError ? (
+        <p className="text-center text-xs font-semibold text-destructive">{error || prepareError}</p>
       ) : !ready ? (
         <p className="text-center text-xs text-muted-foreground">جارٍ تجهيز الملف...</p>
       ) : (
