@@ -6,9 +6,9 @@ const node=(name:string)=>{const found=w.nodes.find(n=>n.name===name);if(!found)
 describe('portable customer document workflow',()=>{
  it('uses the supplied image for the welcome and other message headers',()=>{
   const source=String(node('State Machine').parameters['jsCode']);
-  expect(source).toContain('var WELCOME_IMAGE_URL = "https://conversation-compass-customer-trails.lovable.app'+welcome.url+'";');
+  expect(source).toContain('var WELCOME_IMAGE_URL = (String($env.ACTES_APP_URL || "").replace(/\\/+$/, "") + "'+welcome.url+'");');
   expect(source).toContain("if (st === 'welcome_services' || st === 'start') return WELCOME_IMAGE_URL");
-  expect(source).toContain('var OTHER_MESSAGES_IMAGE_URL = "https://conversation-compass-customer-trails.lovable.app'+welcome.url+'";');
+  expect(source).toContain('var OTHER_MESSAGES_IMAGE_URL = (String($env.ACTES_APP_URL || "").replace(/\\/+$/, "") + "'+welcome.url+'");');
   expect(source).toContain('pre_payload: __cqUi.pre');
  });
  it('waits for the server deadline before asking for the signed PDF',()=>{
